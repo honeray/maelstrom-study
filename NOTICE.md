@@ -22,9 +22,6 @@ carries a short version of it, in the form that suits the file:
 - **`CNAME`** contains only the custom domain. GitHub Pages parses that file as
   the domain name, so any comment in it would take `project-maelstrom.com`
   offline. It is the one file that cannot carry the notice.
-- **The three original reference outlines** — `0 MAELStrOM Study Homepage
-  Outline.md`, `1 Delphi Round 1 Survey Outline.md` and `2 Delphi Round 2 Survey
-  Outline.md` — are not part of this repository and are not modified.
 
 ## Keeping the notice accurate
 
