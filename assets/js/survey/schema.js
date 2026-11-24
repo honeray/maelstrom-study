@@ -142,6 +142,10 @@ export class SurveyLoader {
  * Deterministic presentation for randomised pages.
  * The seed is the participant tag so a participant always sees the same order
  * in every session, and Round 2 can reproduce Round 1 exactly.
+ *
+ * Two kinds of randomness are recorded:
+ *   order   — the sequence of scenario pairs on a page
+ *   options — the display order of a multi-choice question's options
  */
 export function buildPresentation(page, seed) {
   const blocks = page.blocks || [];
@@ -161,7 +165,56 @@ export function buildPresentation(page, seed) {
     void index;
   });
 
-  return { order, swapped };
+  const options = {};
+  for (const block of blocks) {
+    if (block.randomize !== 'options') continue;
+    const ids = (block.options || []).map((option) => option.id);
+    options[block.id] = seededShuffle(ids, hashString(`${seed}::${page.id}::${block.id}::options`));
+  }
+
+  return { order, swapped, options };
+}
+
+/**
+ * Does a recorded presentation still fit the page? A question that gained or
+ * lost options, or a new randomised block, invalidates the record.
+ */
+export function presentationComplete(page, record) {
+  if (!record) return false;
+  if (
+    page.randomize === 'blocks' &&
+    (!Array.isArray(record.order) || !record.order.length || !record.swapped)
+  ) {
+    return false;
+  }
+  for (const block of page.blocks || []) {
+    if (block.randomize !== 'options') continue;
+    const authored = (block.options || []).map((option) => option.id);
+    const recorded = record.options?.[block.id];
+    if (!Array.isArray(recorded) || recorded.length !== authored.length) return false;
+    if (!authored.every((id) => recorded.includes(id))) return false;
+  }
+  return true;
+}
+
+/** Pages that need a presentation record. */
+export function pageRandomises(page) {
+  if (!page) return false;
+  if (page.randomize === 'blocks') return true;
+  return (page.blocks || []).some((block) => block.randomize === 'options');
+}
+
+/**
+ * The display order for a question's options: what was recorded, with any
+ * option added since the record was made appended in authored position.
+ */
+function optionOrderFor(block, recorded) {
+  const authored = (block.options || []).map((option) => option.id);
+  if (!Array.isArray(recorded) || !recorded.length) return authored;
+  const known = new Set(authored);
+  const ordered = recorded.filter((id) => known.has(id));
+  for (const id of authored) if (!ordered.includes(id)) ordered.push(id);
+  return ordered;
 }
 
 /** Apply a presentation record to a page (blocks reordered, pairs swapped). */
@@ -198,6 +251,9 @@ export function applyPresentation(page, presentation) {
       // Keep the display order map for the renderer.
       block._display = block._swapped ? ['b', 'a'] : ['a', 'b'];
     }
+    if (block.randomize === 'options') {
+      block._optionOrder = optionOrderFor(block, presentation.options?.[block.id]);
+    }
   }
   return page;
 }
@@ -206,11 +262,10 @@ export function applyPresentation(page, presentation) {
 export function ensurePresentations(survey, seed, existing = {}) {
   const presentation = { ...existing };
   for (const page of survey.pages) {
-    if (page.randomize !== 'blocks') continue;
-    const current = presentation[page.id];
-    const valid =
-      current && Array.isArray(current.order) && current.order.length && current.swapped;
-    if (!valid) presentation[page.id] = buildPresentation(page, seed);
+    if (!pageRandomises(page)) continue;
+    if (!presentationComplete(page, presentation[page.id])) {
+      presentation[page.id] = buildPresentation(page, seed);
+    }
   }
   return presentation;
 }

@@ -851,23 +851,61 @@ async function sweepLanguage(lang) {
     /* --- page 4: factor subsets (all 512) ------------------------------ */
     const factorBlock = blockById.q_factors;
     const factorIds = factorBlock.options.map((o) => o.id);
-    let subsetMismatches = 0;
-    let previous = 0;
-    for (let n = 1; n < 1 << factorIds.length; n += 1) {
-      const gray = n ^ (n >> 1);
-      const diff = gray ^ previous;
-      const bit = Math.round(Math.log2(diff));
-      const wanted = Boolean(gray & (1 << bit));
-      await s.eval(`(()=>{const q=document.querySelector('#q-q_factors');const i=[...q.querySelectorAll('input')].find(x=>x.value===${JSON.stringify(factorIds[bit])});if(i&&i.checked!==${wanted})i.click();return 'ok';})()`);
-      previous = gray;
-      const stored = (await answers(s)).q_factors || [];
-      const expected = factorIds.filter((_, index) => gray & (1 << index));
-      if (JSON.stringify(stored) !== JSON.stringify(expected)) {
-        subsetMismatches += 1;
-        if (subsetMismatches <= 3) problems.push(`factors subset ${gray.toString(2)}: ${JSON.stringify(stored)}`);
+
+    // The options are shown in a per-participant order that is recorded with the
+    // response, so the analysis can tell what position each factor occupied.
+    const factorDisplay = await s.eval(
+      `[...document.querySelectorAll('#q-q_factors .opt')].map((option)=>option.querySelector('input').value)`
+    );
+    const factorRecord = (await snapshot(s)).presentation.factors?.options?.q_factors;
+    same(factorDisplay, factorRecord, 'page 4: the displayed factor order matches the recorded presentation');
+    check(factorDisplay.length === factorIds.length, 'page 4: every factor is offered', `${factorDisplay.length} options`);
+    check(
+      JSON.stringify(factorDisplay) !== JSON.stringify(factorIds),
+      'page 4: factors are shown in a randomised order, not the authored order'
+    );
+
+    // Ticking the option that happens to be shown first must store that factor,
+    // not the one that used to be first.
+    const firstShown = factorDisplay[0];
+    await s.eval(`document.querySelector('#q-q_factors .opt input').click()`);
+    same((await answers(s)).q_factors, [firstShown], 'page 4: the first shown option stores its own factor id');
+    await s.eval(`document.querySelector('#q-q_factors .opt input').click()`);
+    check((await answers(s)).q_factors === undefined, 'page 4: unticking clears the selection again');
+
+    // Every subset, walked in Gray-code order so each step is a single click.
+    // With 14 factors that is 16 383 steps, so the loop runs inside the page and
+    // reports back — one round trip instead of sixteen thousand.
+    const walk = await s.eval(`(()=>{
+      const ids = ${JSON.stringify(factorIds)};
+      const inputs = () => [...document.querySelectorAll('#q-q_factors input')];
+      const mismatches = [];
+      let previous = 0;
+      const started = performance.now();
+      for (let n = 1; n < (1 << ids.length); n += 1) {
+        const gray = n ^ (n >> 1);
+        const diff = gray ^ previous;
+        const bit = Math.round(Math.log2(diff));
+        const wanted = Boolean(gray & (1 << bit));
+        const input = inputs().find((candidate) => candidate.value === ids[bit]);
+        if (input && input.checked !== wanted) input.click();
+        previous = gray;
+        const stored = (window.__maelstrom.snapshot().answers.q_factors) || [];
+        const expected = ids.filter((_, index) => gray & (1 << index));
+        if (JSON.stringify(stored) !== JSON.stringify(expected) && mismatches.length < 5) {
+          mismatches.push({ gray, stored });
+        }
       }
+      return { mismatches, steps: (1 << ids.length) - 1, ms: Math.round(performance.now() - started) };
+    })()`);
+    check(
+      walk.mismatches.length === 0,
+      `page 4: all ${walk.steps} factor subsets stored exactly`,
+      `${walk.mismatches.length} mismatch(es) in ${walk.ms}ms`
+    );
+    for (const mismatch of walk.mismatches.slice(0, 3)) {
+      problems.push(`factors subset ${mismatch.gray.toString(2)}: ${JSON.stringify(mismatch.stored)}`);
     }
-    check(subsetMismatches === 0, `page 4: all 511 factor subsets stored exactly`, `${subsetMismatches} mismatch(es)`);
 
     // Optional question: with nothing ticked the page must still advance once
     // the required statements are answered.
@@ -1079,6 +1117,12 @@ async function e2eRun(lang, profile) {
     await clickNext(s);
     await waitForPage(s, 'factors');
 
+    // Remember the factor order this participant was shown, so Round 2 can be
+    // checked against it.
+    const r1FactorOrder = await s.eval(
+      "[...document.querySelectorAll('#q-q_factors .opt')].map((option)=>option.querySelector('input').value).join(',')"
+    );
+
     // Leave the optional factor question untouched in one run to prove it is optional.
     if (profile.name.startsWith('last')) {
       const subset = ['vocal', 'melody', 'mixing'];
@@ -1204,19 +1248,23 @@ async function e2eRun(lang, profile) {
 
     const reportQuestions = await s.eval(`(()=>(['q_report_valid','q_report_invalid']).map((id)=>{
       const node=document.getElementById('q-'+id);
-      return node ? { id, required: node.dataset.required === 'true', optional: Boolean(node.querySelector('.q__optional')) } : null;
+      return node ? { id, required: node.dataset.required === 'true', marker: Boolean(node.querySelector('.q__required')) } : null;
     }))()`);
     check(reportQuestions.filter(Boolean).length === 2, 'round 2: the page after the confirmation asks about valid and invalid viewpoints');
     check(
-      reportQuestions.every((question) => question && question.required === false && question.optional),
-      'round 2: those two questions are optional',
+      reportQuestions.every((question) => question && question.required === true && question.marker),
+      'round 2: those two questions are required and marked as such',
       JSON.stringify(reportQuestions)
     );
 
+    check((await nextDisabled(s)) === true, 'round 2: the report questions block Continue while empty');
     const reportComment = 'The point about live performance.';
+    const reportObjection = 'The claim that production quality dominates.';
     await typeInto(s, '#input-q_report_valid', reportComment);
-    check((await answers(s)).q_report_valid === reportComment, 'round 2: a report comment is stored');
-    check((await nextDisabled(s)) === false, 'round 2: the optional report questions do not block Continue');
+    await typeInto(s, '#input-q_report_invalid', reportObjection);
+    check((await answers(s)).q_report_valid === reportComment, 'round 2: a valid-viewpoint comment is stored');
+    check((await answers(s)).q_report_invalid === reportObjection, 'round 2: an invalid-viewpoint comment is stored');
+    check((await nextDisabled(s)) === false, 'round 2: answering them unblocks Continue');
 
     await clickNext(s); // welcome -> demographics
     await waitForPage(s, 'demographics');
@@ -1229,10 +1277,20 @@ async function e2eRun(lang, profile) {
       target.click();
       return target.value;
     })()`);
-    const revised = { ...expected, q_age: changed, consent_report_read: true, q_report_valid: reportComment };
+    const revised = {
+      ...expected,
+      q_age: changed,
+      consent_report_read: true,
+      q_report_valid: reportComment,
+      q_report_invalid: reportObjection,
+    };
 
     await clickNext(s); // demographics -> factors
     await waitForPage(s, 'factors');
+    const r2FactorOrder = await s.eval(
+      "[...document.querySelectorAll('#q-q_factors .opt')].map((option)=>option.querySelector('input').value).join(',')"
+    );
+    same(r2FactorOrder, r1FactorOrder, 'round 2 shows the same factor order as round 1');
     await clickNext(s);
     await waitForPage(s, 'scenarios');
     await clickNext(s);
@@ -1359,12 +1417,18 @@ async function extraLanguage(lang) {
 
   /* --- randomisation determinism -------------------------------------- */
   {
+    const factorOrder = (session) =>
+      session.eval("(window.__maelstrom.snapshot().presentation.factors?.options?.q_factors || []).join(',')");
+
     const s = await Session.open();
     try {
       await openR1(s, lang);
       await passIntro(s);
-      await advanceTo(s, 'scenarios');
+      await advanceTo(s, 'factors');
+      const factorsA = await factorOrder(s);
+      check(factorsA.length > 0, 'the factor order is recorded in the response');
 
+      await advanceTo(s, 'scenarios');
       const orderA = await s.eval("window.__maelstrom.snapshot().presentation.scenarios.order.join(',')");
       await s.reload(3000);
       await s.waitFor('Boolean(window.__maelstrom)');
@@ -1372,6 +1436,7 @@ async function extraLanguage(lang) {
       check(pageNow === 'scenarios', 'reload returns to the page the participant was on', pageNow);
       const orderB = await s.eval("window.__maelstrom.snapshot().presentation.scenarios.order.join(',')");
       same(orderB, orderA, 'same tag keeps the same scenario order across reloads');
+      same(await factorOrder(s), factorsA, 'same tag keeps the same factor order across reloads');
 
       const tag = (await snapshot(s)).tag;
       const other = await Session.open();
@@ -1381,6 +1446,7 @@ async function extraLanguage(lang) {
         check(tag2 !== tag, 'a second participant gets a different tag');
         const orderC = await other.eval("window.__maelstrom.snapshot().presentation.scenarios.order.join(',')");
         check(orderC !== orderA, 'different tags get different scenario orders');
+        check((await factorOrder(other)) !== factorsA, 'different tags get different factor orders');
       } finally {
         await other.close();
       }

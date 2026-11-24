@@ -163,7 +163,10 @@ export class SurveyRunner {
 
   applyAllPresentations() {
     for (const page of this.pages) {
-      if (page.randomize === 'blocks') applyPresentation(page, this.state.presentation[page.id]);
+      // A record exists for every page that randomises something (scenario
+      // order or a question's option order); applying it is a no-op otherwise.
+      const record = this.state.presentation[page.id];
+      if (record) applyPresentation(page, record);
     }
   }
 

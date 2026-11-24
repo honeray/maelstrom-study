@@ -200,7 +200,7 @@ API, so no test data ever reaches the production KV store or the data repository
 
 | Tier | What it proves |
 |---|---|
-| `sweep` | Every option of every question, all 511 factor subsets, every branch and scenario state, free text filled and empty — each checked against the saved answer |
+| `sweep` | Every option of every question, every factor subset (2ⁿ − 1, so 16 383 with the current 14 factors), every branch and scenario state, free text filled and empty — each checked against the saved answer |
 | `e2e` | Complete runs per language, submission and locking, Round 2 prefill and revision, Round 1 left untouched |
 | `recovery` | Stopping on every page, then recovering the tag in a fresh browser and diffing the restored answers and question order |
 | `extra` | Language switch mid-survey, randomisation determinism, server outage and retry, keyboard-only completion, accessible names, mobile layout, one tag in two browsers, CSV export |

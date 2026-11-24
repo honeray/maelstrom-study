@@ -346,6 +346,7 @@
           "type": "multiChoice",
           "id": "q_factors",
           "required": false,
+          "randomize": "options",
           "prompt": {
             "en": "Below are several factors that have been considered for music evaluation frameworks. Please check all factors that you believe are important for evaluating music.",
             "zh": "以下是音乐评价框架中常被考虑的一些因素。请勾选所有您认为对评价音乐重要的因素。",
@@ -431,6 +432,51 @@
                 "en": "Evaluates the presence of distinctive musical features, such as a catchy melody, rhythmic motif, or lyrical hook, that make the song easy to remember after a single listen.",
                 "zh": "评估是否存在鲜明的音乐特征（如朗朗上口的旋律、节奏动机或歌词钩子），使歌曲在听过一次后仍易于记住。",
                 "fr": "Évalue la présence de traits musicaux distinctifs, tels qu'une mélodie accrocheuse, un motif rythmique ou un refrain mémorable, qui rendent la chanson facile à retenir après une seule écoute."
+              }
+            },
+            {
+              "id": "production_quality",
+              "label": { "en": "Production Quality", "zh": "制作质量", "fr": "Qualité de production" },
+              "sub": {
+                "en": "Focuses on the technical aspects of quality instead of subjective quality, including clarity and fidelity, dynamics, frequencies, and spatialization of the audio.",
+                "zh": "关注音质的技术层面而非主观质量，包括音频的清晰度与保真度、动态、频率与空间感。",
+                "fr": "Porte sur les aspects techniques de la qualité plutôt que sur la qualité subjective : clarté et fidélité, dynamique, fréquences et spatialisation de l'audio."
+              }
+            },
+            {
+              "id": "production_complexity",
+              "label": { "en": "Production Complexity", "zh": "制作复杂度", "fr": "Complexité de production" },
+              "sub": {
+                "en": "Focuses on the complexity of an audio scene, measured by the number of audio components.",
+                "zh": "关注音频场景的复杂度，以音频组件的数量来衡量。",
+                "fr": "Porte sur la complexité d'une scène audio, mesurée par le nombre de composantes audio."
+              }
+            },
+            {
+              "id": "content_enjoyment",
+              "label": { "en": "Content Enjoyment", "zh": "内容愉悦度", "fr": "Plaisir du contenu" },
+              "sub": {
+                "en": "Focuses on the subjective quality of an audio piece. It is a more open-ended axis; aspects might include emotional impact, artistic skill, artistic expression, and subjective experience.",
+                "zh": "关注音频作品的主观质量。这是一个较为开放的评价维度，可能包括情感冲击、艺术技巧、艺术表达与主观体验等。",
+                "fr": "Porte sur la qualité subjective d'une œuvre audio. Axe plus ouvert : impact émotionnel, maîtrise artistique, expression artistique et expérience subjective, entre autres."
+              }
+            },
+            {
+              "id": "content_usefulness",
+              "label": { "en": "Content Usefulness", "zh": "内容实用性", "fr": "Utilité du contenu" },
+              "sub": {
+                "en": "A subjective axis, evaluating the likelihood of using the audio as source material for content creation.",
+                "zh": "一项主观维度，评估将该音频用作内容创作素材的可能性。",
+                "fr": "Axe subjectif évaluant la probabilité d'utiliser l'audio comme matériau source pour créer du contenu."
+              }
+            },
+            {
+              "id": "textual_alignment",
+              "label": { "en": "Textual Alignment", "zh": "文本契合度", "fr": "Alignement textuel" },
+              "sub": {
+                "en": "Evaluates how well a piece of music aligns with the text used to describe what the piece should sound like (in AI music systems, the inputted prompt).",
+                "zh": "评估音乐作品与描述其应有效果的文本之间的契合程度（在 AI 音乐系统中，即为输入的提示词）。",
+                "fr": "Évalue dans quelle mesure une œuvre musicale correspond au texte décrivant ce qu'elle devrait donner à entendre (dans les systèmes de musique par IA, le prompt saisi)."
               }
             }
           ]

@@ -272,7 +272,15 @@ function optionGroup(block, ctx, { multiple = false, labelId, name, inline = fal
 
   const rows = [];
 
-  for (const option of block.options || []) {
+  // `_optionOrder` is the participant's recorded display order; the stored
+  // answer still uses option ids, and SurveyState keeps them in authored order.
+  const authored = block.options || [];
+  const options =
+    Array.isArray(block._optionOrder) && block._optionOrder.length
+      ? block._optionOrder.map((id) => authored.find((option) => option.id === id)).filter(Boolean)
+      : authored;
+
+  for (const option of options) {
     const input = el('input', {
       type: multiple ? 'checkbox' : 'radio',
       name: multiple ? `${name}-${option.id}` : name,
