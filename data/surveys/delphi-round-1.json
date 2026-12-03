@@ -321,9 +321,9 @@
           "id": "q_ai_importance",
           "required": true,
           "prompt": {
-            "en": "Do you believe knowing whether a piece of music is AI-generated is important to music evaluation? Why?",
-            "zh": "您认为，了解一首音乐是否由 AI 生成，对音乐评价是否重要？为什么？",
-            "fr": "Selon vous, savoir si une œuvre musicale est générée par IA est-il important pour l'évaluation musicale ? Pourquoi ?"
+            "en": "Do you believe knowing whether a piece of music is AI-generated is important to music evaluation?",
+            "zh": "您认为，了解一首音乐是否由 AI 生成，对音乐评价是否重要？",
+            "fr": "Selon vous, savoir si une œuvre musicale est générée par IA est-il important pour l'évaluation musicale ?"
           },
           "options": [
             {
