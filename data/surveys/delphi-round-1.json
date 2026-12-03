@@ -315,6 +315,43 @@
             "zh": "您最不喜欢哪些音乐类型（如果有的话）？为什么？",
             "fr": "Quels genres de musique aimez-vous le moins (le cas échéant) ? Pourquoi ?"
           }
+        },
+        {
+          "type": "branchScale",
+          "id": "q_ai_importance",
+          "required": true,
+          "prompt": {
+            "en": "Do you believe knowing whether a piece of music is AI-generated is important to music evaluation?",
+            "zh": "您认为，了解一首音乐是否由 AI 生成，对音乐评价是否重要？",
+            "fr": "Selon vous, savoir si une œuvre musicale est générée par IA est-il important pour l'évaluation musicale ?"
+          },
+          "options": [
+            {
+              "id": "yes",
+              "label": { "en": "Yes", "zh": "是", "fr": "Oui" }
+            },
+            {
+              "id": "neutral",
+              "label": { "en": "Neutral", "zh": "中立", "fr": "Neutre" }
+            },
+            {
+              "id": "no",
+              "label": { "en": "No", "zh": "否", "fr": "Non" }
+            }
+          ],
+          "followUp": {
+            "when": ["yes", "no"],
+            "prompt": {
+              "en": "To what extent?",
+              "zh": "程度如何？",
+              "fr": "Dans quelle mesure ?"
+            },
+            "options": [
+              { "id": "slightly", "label": { "en": "Slightly", "zh": "略微", "fr": "Légèrement" } },
+              { "id": "somewhat", "label": { "en": "Somewhat", "zh": "较为", "fr": "Assez" } },
+              { "id": "strongly", "label": { "en": "Strongly", "zh": "非常", "fr": "Fortement" } }
+            ]
+          }
         }
       ]
     },

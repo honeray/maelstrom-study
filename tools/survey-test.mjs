@@ -665,6 +665,14 @@ async function fillDemographics(s, pick = (options) => options[0].id) {
       if (block.options.find((o) => o.id === choice)?.allowText) {
         await typeInto(s, `#q-${block.id} .opt__extra input`, `other ${block.id}`);
       }
+    } else if (block.type === 'branchScale') {
+      // The unipolar branch format: a choice, then "to what extent" for the two
+      // non-neutral answers.
+      const choice = pick(block.options);
+      await chooseOption(s, block.id, choice);
+      if (block.followUp.when.includes(choice)) {
+        await chooseExtent(s, block.id, pick(block.followUp.options));
+      }
     } else if (block.type === 'shortText' || block.type === 'longText') {
       await typeInto(s, `#input-${block.id}`, `text ${block.id}`);
     }
@@ -831,6 +839,31 @@ async function sweepLanguage(lang) {
         await typeInto(s, `#input-${block.id}`, '');
         if ((await answers(s))[block.id] !== undefined) problems.push(`${block.id}: cleared text still stored`);
         await typeInto(s, `#input-${block.id}`, `answer for ${block.id}`);
+      }
+      if (block.type === 'branchScale') {
+        // Every first-level answer, the extent it branches to, and the fact that
+        // neutral clears a previously chosen extent.
+        for (const option of block.options) {
+          await chooseOption(s, block.id, option.id);
+          if ((await answers(s))[block.id] !== option.id) problems.push(`${block.id}/${option.id} not stored`);
+          const needsExtent = block.followUp.when.includes(option.id);
+          if (needsExtent) {
+            if (!(await nextDisabled(s))) problems.push(`${block.id}/${option.id}: extent not enforced`);
+            for (const extent of block.followUp.options) {
+              await chooseExtent(s, block.id, extent.id);
+              if ((await answers(s))[`${block.id}__extent`] !== extent.id) {
+                problems.push(`${block.id}/${option.id}/${extent.id}: extent not stored`);
+              }
+            }
+          }
+        }
+        await chooseOption(s, block.id, 'neutral');
+        if ((await answers(s))[`${block.id}__extent`] !== undefined) {
+          problems.push(`${block.id}: neutral kept a stale extent`);
+        }
+        // Leave it answered, since the page cannot advance otherwise.
+        await chooseOption(s, block.id, 'yes');
+        await chooseExtent(s, block.id, 'somewhat');
       }
     }
 
@@ -1104,6 +1137,15 @@ async function e2eRun(lang, profile) {
           const text = `other ${block.id}`;
           await typeInto(s, `#q-${block.id} .opt__extra input`, text);
           expected[`${block.id}__other`] = text;
+        }
+      } else if (block.type === 'branchScale') {
+        const choice = profile.pick(block.options);
+        await chooseOption(s, block.id, choice);
+        expected[block.id] = choice;
+        if (block.followUp.when.includes(choice)) {
+          const extent = profile.pickExtent(block.followUp.options);
+          await chooseExtent(s, block.id, extent);
+          expected[`${block.id}__extent`] = extent;
         }
       } else if (block.type === 'shortText' || block.type === 'longText') {
         const text = profile.text(block);
