@@ -813,7 +813,10 @@ async function sweepLanguage(lang) {
     check(Boolean(jumped?.error), 'page 3: the jumped-to question shows its error message');
     check(jumped?.focused === true, 'page 3: focus lands inside that question');
     check(jumped?.page === 'demographics', 'page 3: a blocked Continue does not navigate');
-    for (const block of questionsOn('demographics')) {
+    // Two passes: the plain answers first, then the branch questions, so the
+    // "extent is required" check cannot be satisfied by some other empty block.
+    const demographicsBlocks = questionsOn('demographics');
+    for (const block of demographicsBlocks.filter((candidate) => candidate.type !== 'branchScale')) {
       if (block.type === 'singleChoice') {
         for (const option of block.options) {
           await chooseOption(s, block.id, option.id);
@@ -840,31 +843,32 @@ async function sweepLanguage(lang) {
         if ((await answers(s))[block.id] !== undefined) problems.push(`${block.id}: cleared text still stored`);
         await typeInto(s, `#input-${block.id}`, `answer for ${block.id}`);
       }
-      if (block.type === 'branchScale') {
-        // Every first-level answer, the extent it branches to, and the fact that
-        // neutral clears a previously chosen extent.
-        for (const option of block.options) {
-          await chooseOption(s, block.id, option.id);
-          if ((await answers(s))[block.id] !== option.id) problems.push(`${block.id}/${option.id} not stored`);
-          const needsExtent = block.followUp.when.includes(option.id);
-          if (needsExtent) {
-            if (!(await nextDisabled(s))) problems.push(`${block.id}/${option.id}: extent not enforced`);
-            for (const extent of block.followUp.options) {
-              await chooseExtent(s, block.id, extent.id);
-              if ((await answers(s))[`${block.id}__extent`] !== extent.id) {
-                problems.push(`${block.id}/${option.id}/${extent.id}: extent not stored`);
-              }
+    }
+
+    for (const block of demographicsBlocks.filter((candidate) => candidate.type === 'branchScale')) {
+      // Every first-level answer, the extent it branches to, and the fact that
+      // neutral clears a previously chosen extent.
+      for (const option of block.options) {
+        await chooseOption(s, block.id, option.id);
+        if ((await answers(s))[block.id] !== option.id) problems.push(`${block.id}/${option.id} not stored`);
+        const needsExtent = block.followUp.when.includes(option.id);
+        if (needsExtent) {
+          if (!(await nextDisabled(s))) problems.push(`${block.id}/${option.id}: extent not enforced`);
+          for (const extent of block.followUp.options) {
+            await chooseExtent(s, block.id, extent.id);
+            if ((await answers(s))[`${block.id}__extent`] !== extent.id) {
+              problems.push(`${block.id}/${option.id}/${extent.id}: extent not stored`);
             }
           }
         }
-        await chooseOption(s, block.id, 'neutral');
-        if ((await answers(s))[`${block.id}__extent`] !== undefined) {
-          problems.push(`${block.id}: neutral kept a stale extent`);
-        }
-        // Leave it answered, since the page cannot advance otherwise.
-        await chooseOption(s, block.id, 'yes');
-        await chooseExtent(s, block.id, 'somewhat');
       }
+      await chooseOption(s, block.id, 'neutral');
+      if ((await answers(s))[`${block.id}__extent`] !== undefined) {
+        problems.push(`${block.id}: neutral kept a stale extent`);
+      }
+      // Leave it answered, since the page cannot advance otherwise.
+      await chooseOption(s, block.id, 'yes');
+      await chooseExtent(s, block.id, 'somewhat');
     }
 
     // Clearing a required text answer must re-block the page. (Radios cannot be
