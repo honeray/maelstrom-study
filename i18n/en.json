@@ -7,7 +7,8 @@
     "optional": "Optional",
     "required": "Required",
     "pleaseSpecify": "Please specify",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "generated": "This website was generated using DeepSeek."
   },
   "home": {
     "headerLabel": "Musicking-Aware Evaluation Learned from Structured Objectives of Music",

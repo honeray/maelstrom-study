@@ -7,7 +7,8 @@
     "optional": "选填",
     "required": "必答",
     "pleaseSpecify": "请注明",
-    "loading": "载入中……"
+    "loading": "载入中……",
+    "generated": "本网站使用 DeepSeek 生成。"
   },
   "home": {
     "headerLabel": "Musicking-Aware Evaluation Learned from Structured Objectives of Music",

@@ -609,6 +609,14 @@ hr {
   color: #7f98ab;
 }
 
+/* Transparency credit: a quiet line of its own, below the meta row. */
+.site-footer__generated {
+  margin: 0.9rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #6d8598;
+}
+
 /* --- Notice strip ------------------------------------------------------- */
 /* Used under the homepage hero and on survey pages for site-wide notices. */
 

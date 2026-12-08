@@ -4,7 +4,7 @@
    ========================================================================== */
 
 import { CONFIG } from '../config.js';
-import { initI18n, t, loc, mountLanguageSelect } from '../lib/i18n.js';
+import { initI18n, t, loc, mountLanguageSelect, applyStaticI18n } from '../lib/i18n.js';
 import { el, $, copyText, debounce, clamp } from '../lib/util.js';
 import { toast, scrollToTop, focusHeading, renderRich } from '../lib/ui.js';
 import { loadJSON } from '../lib/net.js';
@@ -844,6 +844,9 @@ export class SurveyRunner {
 async function boot() {
   const params = new URLSearchParams(window.location.search);
   await initI18n(params.get('lang') || undefined);
+  // The survey page has its own static strings (loading text, footer, notice
+  // strip); without this they stay empty, because initI18n only loads dictionaries.
+  applyStaticI18n(document);
 
   const site = await loadJSON('data/site.json', {});
   const loader = new SurveyLoader();
