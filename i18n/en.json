@@ -69,7 +69,7 @@
     "footer": {
       "blurb": "Project MAELStrOM studies how music is evaluated by real musicians, with a focus on AI music and its non-aural impact on music quality perception.",
       "contactTitle": "Contact",
-      "privacy": "Responses are anonymous and identified only by the participant's eight-character tag."
+      "privacy": "Responses are anonymous and identified only by the participant's eight-character tag. Collected anonymized responses are planned to eventually be made publicly available under a CC BY-NC-SA 4.0 license."
     },
     "offline": "This site is not yet connected to the response server — answers are being saved in this browser only.",
     "error": {
@@ -79,7 +79,7 @@
   "survey": {
     "home": "Home",
     "foot": {
-      "privacy": "Your answers are saved automatically on this device and, when the connection allows, to the study server."
+      "privacy": "Your answers are saved automatically on this device and, when the connection allows, to the study server. Collected anonymized responses are planned to eventually be made publicly available under a CC BY-NC-SA 4.0 license."
     },
     "progress": {
       "step": "Page {current} of {total}"

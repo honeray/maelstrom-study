@@ -69,7 +69,7 @@
     "footer": {
       "blurb": "Le projet MAELStrOM étudie la manière dont la musique est évaluée par de vrais musiciens, en se concentrant sur la musique produite par l'IA et son impact non sonore sur la perception de la qualité musicale.",
       "contactTitle": "Contact",
-      "privacy": "Les réponses sont anonymes et identifiées uniquement par l'étiquette de huit caractères du participant."
+      "privacy": "Les réponses sont anonymes et identifiées uniquement par l'étiquette de huit caractères du participant. Les réponses anonymisées collectées devraient éventuellement être rendues publiques sous une licence CC BY-NC-SA 4.0."
     },
     "offline": "Ce site n'est pas encore relié au serveur de réponses — les réponses sont enregistrées uniquement dans ce navigateur.",
     "error": {
@@ -79,7 +79,7 @@
   "survey": {
     "home": "Accueil",
     "foot": {
-      "privacy": "Vos réponses sont sauvegardées automatiquement sur cet appareil et, lorsque la connexion le permet, sur le serveur de l'étude."
+      "privacy": "Vos réponses sont sauvegardées automatiquement sur cet appareil et, lorsque la connexion le permet, sur le serveur de l'étude. Les réponses anonymisées collectées devraient éventuellement être rendues publiques sous une licence CC BY-NC-SA 4.0."
     },
     "progress": {
       "step": "Page {current} sur {total}"
