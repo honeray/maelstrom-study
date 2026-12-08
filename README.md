@@ -190,15 +190,44 @@ single undoable action. That is the easiest way to hand a whole language to a
 translator. The full guide — the click-to-edit toggle, page jumps, undo, the
 spreadsheet round-trip and troubleshooting — is in [`docs/EDITING.md`](docs/EDITING.md).
 
-### Survey test suite
+### Test suite
 
 ```bash
-npm run test:survey          # all languages, all tiers (~9 minutes)
-npm run test:survey:quick    # English only, sweep + end-to-end (~1 minute)
+npm run validate             # everything: static checks, worker, all browser tiers (~12 minutes)
+npm run validate:static      # schemas and translations only (~1 second)
+npm run test:worker          # worker + fake GitHub, no browser (~2 seconds)
+npm run test:survey          # all languages, all browser tiers (~10 minutes)
+npm run test:survey:quick    # English, sweep + end-to-end + saving (~2 minutes)
 ```
 
-Drives a real headless Chrome through the survey against a local mock of the response
-API, so no test data ever reaches the production KV store or the data repository.
+`npm run validate` is the one that decides whether a change is safe to push; the
+others are the faster slices you use while working.
+
+**Static checks** (`tools/validate.mjs`) cover the survey schemas, `include`s,
+report links and translation parity.
+
+**Worker tests** (`tools/worker-test.mjs`) run `worker/src/index.js` in-process
+against a fake KV namespace and a fake GitHub contents API, so the paths that
+decide whether a response is ever committed are exercised without a Cloudflare
+account, a GitHub token or network access:
+
+| Scenario | What it proves |
+|---|---|
+| Save then cron flush | The record reaches the data repository, with the right path and answers |
+| Final submission | Committed immediately, including the `submitted/` snapshot |
+| GitHub sha conflict (409) | The save still succeeds for the participant and the record is queued and retried, never dropped |
+| Expired token (401) | Acknowledged to the participant, kept in KV, committed once the token works again |
+| Overlapping flushes | Two flushes racing on one file lose nothing; the next pass commits both |
+| Rate limit | The 4th save from one address in a minute is refused with 429 and writes nothing; other addresses are unaffected |
+| Ten saves from one campus NAT | All ten stored, each with its own answers |
+| Load before commit | Round 2 can read a record that is still only in KV |
+| Bad input | Unknown survey, bad tag, foreign origin, malformed JSON — refused without touching stored data |
+| Last write wins | Repeated saves converge; a later draft cannot un-submit a final record |
+
+**Browser tiers** drive a real headless Chrome through the survey against a local
+mock of the response API, so no test data ever reaches the production KV store
+or the data repository. The mock can be told to fail in specific ways, which is
+what the `data` tier uses.
 
 | Tier | What it proves |
 |---|---|
@@ -206,8 +235,9 @@ API, so no test data ever reaches the production KV store or the data repository
 | `e2e` | Complete runs per language, submission and locking, Round 2 prefill and revision, Round 1 left untouched |
 | `recovery` | Stopping on every page, then recovering the tag in a fresh browser and diffing the restored answers and question order |
 | `extra` | Language switch mid-survey, randomisation determinism, server outage and retry, keyboard-only completion, accessible names, mobile layout, one tag in two browsers, CSV export |
+| `data` | Saving and connectivity: a 500 outage at a page boundary, submitting while offline and reopening the page, a dropped connection mid-save, a captive portal returning HTML, 429 with `Retry-After`, a request hanging past the client timeout, duplicate delivery, and 40 simultaneous submissions |
 
-Options: `--langs=en,zh,fr`, `--tiers=sweep,e2e,recovery,extra`, `--keep`, `--timeout=ms`.
+Options: `--langs=en,zh,fr`, `--tiers=sweep,e2e,recovery,extra,data`, `--keep`, `--timeout=ms`.
 Chrome is autodetected; set `CHROME_PATH` to override. It exits non-zero on any failure.
 
 Regenerating the image assets from the master artwork in `../Logo`:

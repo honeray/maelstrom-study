@@ -7,12 +7,14 @@
   "description": "Multi-round Delphi study website for Project MAELStrOM (GitHub Pages).",
   "scripts": {
     "serve": "python tools/serve.py",
-    "validate": "node tools/validate.mjs",
+    "validate": "npm run validate:static && npm run test:worker && npm run test:survey",
+    "validate:static": "node tools/validate.mjs",
     "manifest": "node .github/scripts/build-manifest.mjs",
-    "check": "node tools/validate.mjs && node .github/scripts/build-manifest.mjs --check",
+    "check": "npm run validate:static && node .github/scripts/build-manifest.mjs --check",
     "export": "node tools/export-csv.mjs",
     "doctor": "node tools/doctor.mjs",
     "edit": "node tools/editor/server.mjs --open",
+    "test:worker": "node tools/worker-test.mjs",
     "test:survey": "node tools/survey-test.mjs",
     "test:survey:quick": "node tools/survey-test.mjs --quick"
   },

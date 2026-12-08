@@ -98,6 +98,15 @@ export class SurveyRunner {
     this.persistLocal();
     this.startAutosave();
 
+    // A draft that is marked final but was never confirmed by the server (the
+    // participant submitted while offline) is retried on every visit, so
+    // "submit and close" cannot strand a submission. Saving again is
+    // idempotent: the server keeps the record it already has.
+    if (this.state.final && !this.state.synced && apiConfigured() && this.state.tag) {
+      this.state.dirty = true;
+      this.syncCloud({ force: true, final: true });
+    }
+
     // Test hooks for the automated suite (tools/survey-test.mjs): a read-only
     // snapshot of the participant's own answers plus a way to force the pending
     // save, so a test does not have to wait out the autosave debounce.
@@ -693,6 +702,15 @@ export class SurveyRunner {
       if (document.visibilityState === 'hidden') {
         this.persistLocal();
         if (this.state?.dirty) this.syncCloud({ force: true });
+      }
+    });
+
+    // A dropped connection usually comes back before the participant touches
+    // anything else; without this the retry would wait for the next change.
+    window.addEventListener('online', () => {
+      if (!this.state) return;
+      if (this.state.dirty || this.syncFailed) {
+        this.syncCloud({ force: true, final: this.state.final });
       }
     });
   }

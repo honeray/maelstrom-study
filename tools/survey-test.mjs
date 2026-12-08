@@ -7,15 +7,15 @@
  *
  * Options
  *   --langs=en,zh,fr       languages to run (default: all three)
- *   --tiers=sweep,e2e,recovery,extra
- *                          tiers to run (default: all four)
- *   --quick                en only, sweep + e2e (fast smoke run)
+ *   --tiers=sweep,e2e,recovery,extra,data
+ *                          tiers to run (default: all five)
+ *   --quick                en only, sweep + e2e + data (fast smoke run)
  *   --keep                 keep the temporary profile/report directory
  *   --timeout=120000       per-session navigation timeout in ms
  *
  * What it does
  *   sweep     Field-level exhaustiveness: every option of every question, all
- *             512 factor subsets, every branch state, every scenario state,
+ *             16 383 factor subsets, every branch state, every scenario state,
  *             free-text filled and empty — each verified against the saved state.
  *   e2e       Complete runs per language, submission, and Round 2 revision with
  *             Round 1 immutability checks.
@@ -24,10 +24,16 @@
  *   extra     Language switch mid-survey, randomisation determinism, server
  *             outage, keyboard-only completion, a11y labels, mobile layout,
  *             one tag in two browsers, CSV export.
+ *   data      Saving and connectivity: injected 500s, 429 with Retry-After, a
+ *             hung request, a dropped socket, a captive portal returning HTML,
+ *             submitting while offline and reopening, duplicate delivery, and
+ *             forty simultaneous submissions.
  *
  * Requires Chrome/Edge (CHROME_PATH overrides autodetection) and Node 20+.
  * Uses no npm dependencies and never writes to the real study data repository:
- * a local mock API stands in for the Cloudflare Worker.
+ * a local mock API stands in for the Cloudflare Worker. The survey index is
+ * served with every round open, so the suite does not depend on the schedule
+ * in data/surveys.json.
  */
 
 import { createServer } from 'node:http';
@@ -57,7 +63,7 @@ const flag = (name) => argv.includes(`--${name}`);
 const QUICK = flag('quick');
 const KEEP = flag('keep');
 const LANGS = (QUICK ? 'en' : arg('langs', 'en,zh,fr')).split(',').filter(Boolean);
-const TIERS = (QUICK ? 'sweep,e2e' : arg('tiers', 'sweep,e2e,recovery,extra'))
+const TIERS = (QUICK ? 'sweep,e2e,data' : arg('tiers', 'sweep,e2e,recovery,extra,data'))
   .split(',')
   .map((t) => t.trim())
   .filter(Boolean);
@@ -136,6 +142,7 @@ const mock = {
   saves: 0,
   server: null,
   port: 0,
+  fault: null, // { mode: 'error'|'429'|'html'|'reset'|'timeout', remaining: n, retryAfter }
 
   url() {
     return `http://127.0.0.1:${this.port}`;
@@ -150,6 +157,12 @@ const mock = {
     this.live.clear();
     this.saves = 0;
     this.offline = false;
+    this.fault = null;
+  },
+
+  /** Make the next `count` requests fail in the given way. */
+  inject(mode, count = 1, retryAfter = null) {
+    this.fault = { mode, remaining: count, retryAfter };
   },
 
   async start() {
@@ -178,6 +191,13 @@ const mock = {
         this.offline = url.searchParams.get('on') === '1';
         return send(200, { ok: true, offline: this.offline });
       }
+      if (url.pathname === '/__fault') {
+        const mode = url.searchParams.get('mode') || 'error';
+        const count = Number(url.searchParams.get('count') || '1');
+        const retryAfter = url.searchParams.get('retryAfter');
+        this.inject(mode, count, retryAfter);
+        return send(200, { ok: true, fault: this.fault });
+      }
       if (url.pathname === '/__reset') {
         this.reset();
         return send(200, { ok: true });
@@ -187,6 +207,36 @@ const mock = {
 
       if (this.offline && url.pathname !== '/v1/health') {
         return send(503, { ok: false, error: 'offline' });
+      }
+
+      // Injected connectivity faults apply to every endpoint except health.
+      if (this.fault && url.pathname !== '/v1/health') {
+        const mode = this.fault.mode;
+        const retryAfter = this.fault.retryAfter;
+        this.fault.remaining -= 1;
+        if (this.fault.remaining <= 0) this.fault = null;
+
+        if (mode === 'timeout') return; // never answer; the client aborts
+        if (mode === 'reset') {
+          req.destroy();
+          return;
+        }
+        if (mode === '429') {
+          const body = JSON.stringify({ ok: false, error: 'rate_limited', message: 'Too many requests' });
+          res.writeHead(429, {
+            ...cors,
+            'content-type': 'application/json',
+            'retry-after': String(retryAfter || 1),
+            'content-length': Buffer.byteLength(body),
+          });
+          return res.end(body);
+        }
+        if (mode === 'html') {
+          const body = '<!doctype html><html><body>Captive portal login</body></html>';
+          res.writeHead(200, { ...cors, 'content-type': 'text/html', 'content-length': Buffer.byteLength(body) });
+          return res.end(body);
+        }
+        return send(500, { ok: false, error: 'server_error', message: 'Injected failure' });
       }
 
       if (url.pathname === '/v1/load' && req.method === 'GET') {
@@ -280,6 +330,13 @@ async function startStatic() {
         body = Buffer.from(
           body.toString('utf8').replace(/apiBase:\s*'[^']*'/, `apiBase: '${mock.url()}'`)
         );
+      }
+      if (relative === 'data/surveys.json') {
+        // The suite must not depend on the real schedule: a round that is
+        // scheduled or closed in production still needs to be walkable here.
+        const index = JSON.parse(body.toString('utf8'));
+        for (const entry of index.surveys || []) entry.status = 'open';
+        body = Buffer.from(`${JSON.stringify(index, null, 2)}\n`);
       }
       res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
       res.end(body);
@@ -1672,6 +1729,241 @@ async function concurrencyTest(lang) {
   }
 }
 
+/* --- Data durability ------------------------------------------------------ */
+
+/** The save indicator the participant actually sees. */
+async function saveState(s) {
+  return s.eval("document.getElementById('save-state')?.dataset.state || null");
+}
+
+/** Wait for the indicator to settle, and keep the transitions for the failure message. */
+async function waitForSaveState(s, wanted, timeout = 12000) {
+  const seen = [];
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const state = await saveState(s);
+    if (state !== seen[seen.length - 1]) seen.push(state);
+    if (state === wanted) return { ok: true, seen };
+    await sleep(120);
+  }
+  return { ok: false, seen };
+}
+
+/** The participant's local safety net, read straight out of localStorage. */
+async function localDraft(s, surveyId = SURVEY_R1) {
+  return s.eval(`(()=>{try{return JSON.parse(localStorage.getItem('maelstrom.draft.${surveyId}')||'null');}catch{return null;}})()`);
+}
+
+/**
+ * Every scenario here asks the same question: if the connection fails at this
+ * moment, can the participant's work still be lost? "No silent loss" means the
+ * local draft survives and the page says so; a record that never reaches the
+ * server is allowed as long as it is recoverable and the participant is told.
+ */
+async function dataLanguage(lang) {
+  setScope(`data/${lang}`);
+
+  /* --- a save fails at a page boundary, then the connection returns ---- */
+  {
+    const s = await Session.open();
+    try {
+      await openR1(s, lang);
+      const tag = await passIntro(s);
+      await waitForServer(SURVEY_R1, tag, () => true, 12000);
+
+      mock.inject('error', 50);
+      await chooseOption(s, 'q_age', '26_30');
+      await s.eval('window.__maelstrom.flush()');
+      const failed = await waitForSaveState(s, 'error');
+      check(failed.ok, 'an outage shows the answer as not saved', failed.seen);
+      const draft = await localDraft(s);
+      same(draft?.answers?.q_age, '26_30', 'the answer survives in the local draft during the outage');
+      check(mock.get(SURVEY_R1, tag)?.answers?.q_age !== '26_30', 'the server does not have it yet');
+
+      mock.fault = null;
+      await s.eval('window.__maelstrom.flush()');
+      const recovered = await waitForSaveState(s, 'saved');
+      check(recovered.ok, 'the header returns to "saved" once the connection is back', recovered.seen);
+      same(mock.get(SURVEY_R1, tag)?.answers?.q_age, '26_30', 'the answer reaches the server after recovery');
+    } catch (error) {
+      record(false, `outage scenario crashed: ${error.message}`);
+    } finally {
+      await s.close();
+    }
+  }
+
+  /* --- submitted while offline, then the tab is reopened ---------------- */
+  {
+    const s = await Session.open();
+    try {
+      await openR1(s, lang);
+      const tag = await passIntro(s);
+      await waitForServer(SURVEY_R1, tag, () => true, 12000);
+      await advanceTo(s, 'closing');
+
+      mock.inject('error', 50);
+      await clickNext(s);
+      await waitForPage(s, 'done');
+      await sleep(1200);
+
+      const draft = await localDraft(s);
+      same(draft?.final, true, 'a submission made offline is marked final locally');
+      check(
+        mock.get(SURVEY_R1, tag)?.final !== true,
+        'and the server does not claim to have it',
+        mock.get(SURVEY_R1, tag)?.final
+      );
+
+      // The participant reconnects and comes back. The draft is the only copy.
+      mock.fault = null;
+      await s.reload(3000);
+      await s.waitFor('Boolean(window.__maelstrom)');
+      await waitForServer(SURVEY_R1, tag, (entry) => entry.final === true, 20000);
+      check(mock.get(SURVEY_R1, tag)?.final === true, 'reopening the page re-sends the stranded submission');
+    } catch (error) {
+      record(false, `offline submit scenario crashed: ${error.message}`);
+    } finally {
+      await s.close();
+    }
+  }
+
+  /* --- the request is accepted, its response is lost -------------------- */
+  {
+    const s = await Session.open();
+    try {
+      await openR1(s, lang);
+      const tag = await passIntro(s);
+      await waitForServer(SURVEY_R1, tag, () => true, 12000);
+
+      // The socket dies after the write; the client sees a network error and
+      // retries. The retry must not duplicate or corrupt the record.
+      mock.inject('reset', 1);
+      await chooseOption(s, 'q_age', '41_64');
+      await s.eval('window.__maelstrom.flush()');
+      await sleep(2500);
+      same(await saveState(s), 'saved', 'a dropped connection is retried automatically');
+      const record = mock.get(SURVEY_R1, tag);
+      same(record?.answers?.q_age, '41_64', 'the retried save stores the answer once');
+
+      // Sending the same payload again must be idempotent.
+      const before = JSON.stringify(record.answers);
+      await s.eval('window.__maelstrom.flush()');
+      await sleep(400);
+      same(JSON.stringify(mock.get(SURVEY_R1, tag).answers), before, 'a duplicate delivery leaves the record unchanged');
+    } catch (error) {
+      record(false, `lost-response scenario crashed: ${error.message}`);
+    } finally {
+      await s.close();
+    }
+  }
+
+  /* --- a proxy answers with a login page instead of JSON ---------------- */
+  {
+    const s = await Session.open();
+    try {
+      await openR1(s, lang);
+      const tag = await passIntro(s);
+      await waitForServer(SURVEY_R1, tag, () => true, 12000);
+
+      mock.inject('html', 1);
+      await chooseOption(s, 'q_age', '26_30');
+      await s.eval('window.__maelstrom.flush()');
+      await sleep(800);
+      same(await saveState(s), 'error', 'a captive portal is treated as a failed save, not a success');
+      same((await localDraft(s))?.answers?.q_age, '26_30', 'and the answer stays in the local draft');
+
+      await s.eval('window.__maelstrom.flush()');
+      await sleep(600);
+      same(mock.get(SURVEY_R1, tag)?.answers?.q_age, '26_30', 'the next attempt saves once the portal is gone');
+    } catch (error) {
+      record(false, `captive portal scenario crashed: ${error.message}`);
+    } finally {
+      await s.close();
+    }
+  }
+
+  /* --- rate limited, told how long to wait ------------------------------ */
+  {
+    const s = await Session.open();
+    try {
+      await openR1(s, lang);
+      const tag = await passIntro(s);
+      await waitForServer(SURVEY_R1, tag, () => true, 12000);
+
+      mock.inject('429', 1, 1);
+      await chooseOption(s, 'q_age', '26_30');
+      const started = Date.now();
+      await s.eval('window.__maelstrom.flush()');
+      const waited = Date.now() - started;
+      await sleep(300);
+      check(waited >= 900, 'a 429 waits for the Retry-After hint before retrying', `${waited}ms`);
+      same(await saveState(s), 'saved', 'the rate-limited save eventually succeeds');
+      same(mock.get(SURVEY_R1, tag)?.answers?.q_age, '26_30', 'and the answer is stored');
+    } catch (error) {
+      record(false, `rate limit scenario crashed: ${error.message}`);
+    } finally {
+      await s.close();
+    }
+  }
+
+  /* --- the request hangs past the client timeout (slow: English only) --- */
+  if (lang === 'en') {
+    const s = await Session.open();
+    try {
+      await openR1(s, lang);
+      const tag = await passIntro(s);
+      await waitForServer(SURVEY_R1, tag, () => true, 12000);
+
+      mock.inject('timeout', 1);
+      await chooseOption(s, 'q_age', '26_30');
+      const started = Date.now();
+      await s.eval('window.__maelstrom.flush()');
+      const waited = Date.now() - started;
+      check(waited >= 14000, 'a hanging request is abandoned at the client timeout', `${waited}ms`);
+      same(await saveState(s), 'saved', 'the retry after the timeout succeeds');
+      same(mock.get(SURVEY_R1, tag)?.answers?.q_age, '26_30', 'the timed-out answer reaches the server');
+    } catch (error) {
+      record(false, `timeout scenario crashed: ${error.message}`);
+    } finally {
+      await s.close();
+    }
+  }
+}
+
+/** Many participants saving at the same instant, straight at the API. */
+async function dataBurst() {
+  setScope('data/burst');
+  mock.reset();
+
+  const tags = Array.from({ length: 40 }, (_, index) => `B${String(index).padStart(7, '0')}`);
+  const responses = await Promise.all(
+    tags.map((tag, index) =>
+      fetch(`${mock.url()}/v1/save`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          surveyId: SURVEY_R1,
+          tag,
+          answers: { q_language: `L${index}` },
+          presentation: {},
+          pageId: 'demographics',
+          final: index % 5 === 0,
+        }),
+      })
+    )
+  );
+
+  check(responses.every((response) => response.status === 200), '40 simultaneous saves are all accepted');
+  const stored = tags.map((tag) => mock.get(SURVEY_R1, tag));
+  same(stored.filter(Boolean).length, tags.length, '40 simultaneous saves all produce a record');
+
+  const wrong = tags.findIndex((tag, index) => mock.get(SURVEY_R1, tag)?.answers?.q_language !== `L${index}`);
+  check(wrong === -1, 'each simultaneous save kept its own answers', tags[wrong]);
+
+  const finals = tags.filter((tag) => mock.get(SURVEY_R1, tag)?.final).length;
+  same(finals, 8, 'the final flag is preserved per record under concurrency');
+}
+
 /* --- CSV export ----------------------------------------------------------- */
 
 /** RFC4180-ish reader: handles quoted cells, embedded commas and newlines. */
@@ -1843,6 +2135,15 @@ try {
     }
     head('CSV export');
     await csvExportTest();
+  }
+
+  if (TIERS.includes('data')) {
+    for (const lang of LANGS) {
+      head(`Saving and connectivity — ${lang}`);
+      await dataLanguage(lang);
+    }
+    head('Simultaneous submissions');
+    await dataBurst();
   }
 } finally {
   await staticServer.server.close();

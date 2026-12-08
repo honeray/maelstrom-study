@@ -8,11 +8,12 @@
 import { CONFIG } from '../config.js';
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, code = 'unknown' } = {}) {
+  constructor(message, { status = 0, code = 'unknown', retryAfterMs = 0 } = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.retryAfterMs = retryAfterMs;
   }
 
   /** Network failures and 5xx are worth retrying; 4xx are not. */
@@ -72,9 +73,14 @@ async function request(path, { method = 'GET', params, body, timeoutMs = CONFIG.
   }
 
   if (!response.ok) {
+    // A 429 may tell us how long to wait; respect it, but never let a badly
+    // configured Retry-After freeze the survey for minutes.
+    const retryAfter = Number(response.headers.get('retry-after') || 0);
+    const retryAfterMs = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 5000) : 0;
     throw new ApiError(payload?.message || `Request failed (${response.status})`, {
       status: response.status,
       code: payload?.error || 'http_error',
+      retryAfterMs,
     });
   }
   if (!payload || payload.ok !== true) {
@@ -143,7 +149,9 @@ export async function withRetry(task, { attempts = 3, delayMs = 1200 } = {}) {
       lastError = error;
       const retryable = error instanceof ApiError ? error.retryable : true;
       if (!retryable || attempt === attempts - 1) throw error;
-      await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
+      const backoff = delayMs * (attempt + 1);
+      const asked = error instanceof ApiError ? error.retryAfterMs || 0 : 0;
+      await new Promise((resolve) => setTimeout(resolve, Math.max(backoff, asked)));
     }
   }
   throw lastError;
