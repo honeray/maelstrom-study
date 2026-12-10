@@ -547,6 +547,7 @@ function renderScenarioPair(block, ctx, index) {
   const commentArea = el('textarea.textarea', {
     id: commentId,
     placeholder: loc(block.commentPlaceholder) || t('survey.scenario.commentPlaceholder'),
+    'aria-required': blockRequiresAnswer(block) ? 'true' : null,
     oninput: (event) => {
       ctx.state.setAnswer(`${block.id}__comment`, event.target.value);
       ctx.onChange(block.id);

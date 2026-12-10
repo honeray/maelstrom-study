@@ -134,8 +134,8 @@
       "option": "Contextual Scenario {letter}",
       "neutral": "Neutral",
       "prompt": "Which of these two scenarios would lead to a better musical experience?",
-      "commentLabel": "Anything you would like to explain about this pair? (optional)",
-      "commentPlaceholder": "If you wish to explain any reasoning behind your response, please do so here."
+      "commentLabel": "Please briefly explain your reasoning behind your preference (or lack of).",
+      "commentPlaceholder": "A sentence or two is enough."
     },
     "resume": {
       "restored": "Your saved answers have been restored."

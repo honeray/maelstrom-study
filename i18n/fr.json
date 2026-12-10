@@ -134,8 +134,8 @@
       "option": "Scénario contextuel {letter}",
       "neutral": "Neutre",
       "prompt": "Lequel de ces deux scénarios mènerait à une meilleure expérience musicale ?",
-      "commentLabel": "Souhaitez-vous expliquer quelque chose à propos de cette paire ? (facultatif)",
-      "commentPlaceholder": "Si vous souhaitez expliquer le raisonnement qui sous-tend votre réponse, veuillez le faire ici."
+      "commentLabel": "Veuillez expliquer brièvement le raisonnement qui sous-tend votre préférence (ou son absence).",
+      "commentPlaceholder": "Une phrase ou deux suffisent."
     },
     "resume": {
       "restored": "Vos réponses enregistrées ont été restaurées."

@@ -138,6 +138,9 @@ export class SurveyState {
         const value = this.answers[block.id];
         if (isEmptyValue(value)) return !block.required;
         if (value !== 'neutral' && isEmptyValue(this.answers[extentKey(block.id)])) return false;
+        // The reasoning box is part of the question: a preference without a
+        // reason is not a complete answer.
+        if (block.required && isEmptyValue(this.answers[commentKey(block.id)])) return false;
         return true;
       }
 

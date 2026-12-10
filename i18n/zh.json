@@ -134,8 +134,8 @@
       "option": "情境场景 {letter}",
       "neutral": "中立",
       "prompt": "这两种场景中，哪一种会带来更好的音乐体验？",
-      "commentLabel": "关于这组场景，您还有其他想说明的吗？（选填）",
-      "commentPlaceholder": "如果您希望说明做出该判断的理由，请在此处填写。"
+      "commentLabel": "请简要说明您做出该偏好（或没有偏好）的理由。",
+      "commentPlaceholder": "一两句话即可。"
     },
     "resume": {
       "restored": "已恢复您保存的回答。"

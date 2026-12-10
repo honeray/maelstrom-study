@@ -801,6 +801,8 @@ async function fillScenarios(s, choice = 'a') {
   for (const block of (PAGE.scenarios.blocks || []).filter((b) => b.type === 'scenarioPair')) {
     await chooseOption(s, block.id, choice);
     if (choice !== 'neutral') await chooseExtent(s, block.id, 'somewhat');
+    // The reasoning box is required: a pair without it is not a complete answer.
+    await typeInto(s, `#input-${block.id}__comment`, `reason for ${block.id}`);
   }
 }
 
@@ -1112,6 +1114,20 @@ async function sweepLanguage(lang) {
     check(scenarioProblems === 0, `page 5: ${scenarioIds.length} pairs x 7 states stored with correct letter mapping`, `${scenarioProblems} problem(s)`);
     void scenarioChecks;
 
+    // The reasoning box is required: with every preference chosen but no
+    // reasoning, Continue must not navigate, and the pairs must be flagged.
+    await clickNext(s);
+    await sleep(700);
+    check((await currentPage(s)) === 'scenarios', 'page 5: a pair without reasoning blocks Continue');
+    check(
+      await s.eval("document.querySelector('#q-s01')?.classList.contains('is-invalid') === true"),
+      'page 5: the missing reasoning is flagged on the pair'
+    );
+
+    for (const id of scenarioIds) await typeInto(s, `#input-${id}__comment`, `reason for ${id}`);
+    same((await answers(s))['s01__comment'], 'reason for s01', 'page 5: the reasoning is stored with the pair');
+    check((await nextDisabled(s)) === false, 'page 5: filling every reasoning box unblocks Continue');
+
     await clickNext(s);
     await waitForPage(s, 'closing');
     await checkRequiredMarkers(s, 'closing');
@@ -1269,6 +1285,9 @@ async function e2eRun(lang, profile) {
         await chooseExtent(s, block.id, extent);
         expected[`${block.id}__extent`] = extent;
       }
+      const reason = `reason for ${block.id}`;
+      await typeInto(s, `#input-${block.id}__comment`, reason);
+      expected[`${block.id}__comment`] = reason;
     }
     await clickNext(s);
     await waitForPage(s, 'closing');
@@ -1469,14 +1488,22 @@ async function recoveryLanguage(lang) {
         }
       }
 
+      // Force the pending save instead of waiting out the debounce: a headless
+      // page can be throttled as a background tab, which made this flaky.
+      await s.eval('window.__maelstrom.flush()').catch(() => false);
+
       captured = await snapshot(s);
       check(captured.pageId === boundary, `stop at ${boundary}: stopped on the intended page`, captured.pageId);
 
+      // Wait for the save that carries *these* answers. Matching on pageId alone
+      // races with the debounced save: the navigation itself can produce a
+      // record with the same pageId and an older answer set.
+      const expectedAnswers = JSON.stringify(captured.answers);
       const serverRecord = await waitForServer(
         SURVEY_R1,
         tag,
-        (r) => r.pageId === captured.pageId,
-        20000
+        (r) => JSON.stringify(r.answers) === expectedAnswers,
+        25000
       );
       check(Boolean(serverRecord), `stop at ${boundary}: the answer reached the server before leaving`);
       if (serverRecord) same(serverRecord.answers, captured.answers, `stop at ${boundary}: server copy matches`);
