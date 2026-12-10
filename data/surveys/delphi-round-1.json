@@ -3,7 +3,7 @@
   "id": "delphi-round-1",
   "code": "R1",
   "schemaVersion": 1,
-  "estimateMinutes": 20,
+  "estimateMinutes": 25,
   "flow": {
     "createsTag": true,
     "requiresTag": true
@@ -532,11 +532,11 @@
         {
           "type": "longText",
           "id": "q_factors_reason",
-          "required": false,
+          "required": true,
           "prompt": {
-            "en": "If you wish to explain any reasoning behind your selections, please do so here.",
-            "zh": "如果您希望说明选择的理由，请在此处填写。",
-            "fr": "Si vous souhaitez expliquer le raisonnement qui sous-tend vos choix, veuillez le faire ici."
+            "en": "Please explain the reasoning behind your selections here.",
+            "zh": "请在此说明您做出这些选择的理由。",
+            "fr": "Veuillez expliquer ici le raisonnement qui sous-tend vos sélections."
           }
         },
         {
@@ -571,11 +571,11 @@
         {
           "type": "longText",
           "id": "q_factors_sufficient_reason",
-          "required": false,
+          "required": true,
           "prompt": {
-            "en": "If you wish to explain any reasoning behind your response, please do so here.",
-            "zh": "如果您希望说明做出该判断的理由，请在此处填写。",
-            "fr": "Si vous souhaitez expliquer le raisonnement qui sous-tend votre réponse, veuillez le faire ici."
+            "en": "Please explain the reasoning behind your response here.",
+            "zh": "请在此说明您做出该回答的理由。",
+            "fr": "Veuillez expliquer ici le raisonnement qui sous-tend votre réponse."
           }
         },
         {
@@ -610,11 +610,11 @@
         {
           "type": "longText",
           "id": "q_aural_only_reason",
-          "required": false,
+          "required": true,
           "prompt": {
-            "en": "If you wish to explain any reasoning behind your response, please do so here.",
-            "zh": "如果您希望说明做出该判断的理由，请在此处填写。",
-            "fr": "Si vous souhaitez expliquer le raisonnement qui sous-tend votre réponse, veuillez le faire ici."
+            "en": "Please explain the reasoning behind your response here.",
+            "zh": "请在此说明您做出该回答的理由。",
+            "fr": "Veuillez expliquer ici le raisonnement qui sous-tend votre réponse."
           }
         },
         {

@@ -1009,6 +1009,11 @@ async function sweepLanguage(lang) {
     await s.eval("(()=>{document.querySelectorAll('#q-q_factors input:checked').forEach(i=>i.click());return 'cleared';})()");
     check((await answers(s)).q_factors === undefined, 'page 4: empty selection stores nothing');
 
+    // Fill the required reasoning boxes first: otherwise they, rather than the
+    // branch, decide whether Continue is enabled and the branch assertions below
+    // would pass for the wrong reason.
+    await fillRequiredTexts(s, 'factors', 'A test response.');
+
     for (const blockId of ['q_factors_sufficient', 'q_aural_only']) {
       const block = blockById[blockId];
       for (const option of block.options) {
@@ -1032,11 +1037,11 @@ async function sweepLanguage(lang) {
       await chooseExtent(s, blockId, 'somewhat');
     }
 
-    // The page also has free-text questions the survey marks required; leaving
-    // them empty keeps Continue disabled and the page never advances.
-    check((await nextDisabled(s)) === true, 'page 4: the required free-text questions block Continue');
-    await fillRequiredTexts(s, 'factors', 'A test response.');
-    check((await nextDisabled(s)) === false, 'page 4: answering them unblocks Continue');
+    // The reasoning boxes are required answers in their own right.
+    await typeInto(s, '#input-q_factors_reason', '');
+    check((await nextDisabled(s)) === true, 'page 4: clearing a required reasoning box blocks Continue');
+    await typeInto(s, '#input-q_factors_reason', 'A test response.');
+    check((await nextDisabled(s)) === false, 'page 4: answering every required box unblocks Continue');
 
     await clickNext(s);
     await waitForPage(s, 'scenarios');
