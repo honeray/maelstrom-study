@@ -24,7 +24,9 @@ const model = {
 /* --- Boot ---------------------------------------------------------------- */
 
 async function boot() {
-  await initI18n();
+  // Respect ?lang= exactly like the survey page does, so a shared link opens in
+  // the intended language even when this browser has another one stored.
+  await initI18n(new URLSearchParams(window.location.search).get('lang') || undefined);
   applyStaticI18n(document);
   mountLanguageSelect($('#lang-slot'));
 

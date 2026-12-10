@@ -146,6 +146,9 @@ export class SurveyRunner {
 
     document.addEventListener('languagechange', () => {
       this.updateChromeText();
+      // The header, the nav and the save indicator are built outside render();
+      // each has to be retranslated by hand.
+      if (this.saveStateKind) this.setSaveState(this.saveStateKind);
       this.render();
     });
 
@@ -359,11 +362,14 @@ export class SurveyRunner {
     const nav = $('#nav');
     nav.textContent = '';
 
+    // The nav is built once and re-rendered on every page change; the label is
+    // kept in its own node so a language switch can refresh it (renderNav).
+    this.backLabel = el('span', {}, t('survey.nav.back'));
     this.backButton = el(
       'button.btn.btn--quiet',
       { type: 'button', onclick: () => this.goTo(this.pageIndex - 1) },
       '← ',
-      t('survey.nav.back')
+      this.backLabel
     );
 
     this.hintNode = el('p.nav-bar__hint');
@@ -390,6 +396,7 @@ export class SurveyRunner {
   renderNav(page) {
     if (!this.nextButton) this.mountNav();
     this.backButton.hidden = this.pageIndex === 0 || this.state.final;
+    if (this.backLabel) this.backLabel.textContent = t('survey.nav.back');
     this.nextButton.textContent = page.submit
       ? loc(page.submitLabel) || t('survey.nav.submit')
       : loc(page.nextLabel) || t('survey.nav.next');
@@ -780,6 +787,9 @@ export class SurveyRunner {
   }
 
   setSaveState(kind) {
+    // Remembered so a language switch can re-render the label: the indicator is
+    // only written when the save state changes, not on every render.
+    this.saveStateKind = kind;
     const node = $('#save-state');
     if (!node) return;
     node.dataset.state = kind;

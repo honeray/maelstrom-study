@@ -1996,6 +1996,219 @@ async function dataBurst() {
   same(finals, 8, 'the final flag is preserved per record under concurrency');
 }
 
+/* --- Language consistency -------------------------------------------------- */
+
+/** Flatten a dictionary to `dotted.key -> string`, skipping "$" metadata. */
+function flattenDict(node, prefix = '', out = {}) {
+  for (const [key, value] of Object.entries(node || {})) {
+    if (key.startsWith('$')) continue;
+    const full = prefix ? `${prefix}.${key}` : key;
+    if (value && typeof value === 'object') flattenDict(value, full, out);
+    else if (typeof value === 'string') out[full] = value;
+  }
+  return out;
+}
+
+async function switchLanguage(s, code) {
+  const changed = await s.eval(`(()=>{
+    const sel=document.querySelector('#lang-slot select');
+    if(!sel) return false;
+    sel.value=${JSON.stringify(code)};
+    sel.dispatchEvent(new Event('change',{bubbles:true}));
+    return true;
+  })()`);
+  if (!changed) return false;
+  await s.waitFor(`document.documentElement.lang === ${JSON.stringify(code)}`, {
+    label: `language ${code}`,
+    timeout: 10000,
+  });
+  await sleep(600);
+  return true;
+}
+
+/** Everything visible on the survey page that carries language. */
+async function collectSurveyLanguage(s) {
+  return s.eval(`(()=>{
+    const text=(node)=> node ? node.textContent.replace(/\\s+/g,' ').trim() : null;
+    // The prompt node also holds the Required/Optional badge; drop it so the
+    // comparison is against the question text alone.
+    const promptText=(node)=>{
+      if(!node) return null;
+      const copy=node.cloneNode(true);
+      copy.querySelectorAll('.q__required,.q__optional').forEach((badge)=>badge.remove());
+      return text(copy);
+    };
+    const nav=document.getElementById('nav');
+    const back=nav ? nav.querySelector('.btn--quiet') : null;
+    const next=nav ? nav.querySelector('.nav-bar__actions .btn:last-child') : null;
+    const hint=nav ? nav.querySelector('.nav-bar__hint') : null;
+    const age=document.getElementById('q-q_age');
+    return {
+      htmlLang: document.documentElement.lang,
+      documentTitle: document.title,
+      dataI18n: [...document.querySelectorAll('[data-i18n]')].map((node)=>({ key: node.getAttribute('data-i18n'), text: text(node) })),
+      back: text(back),
+      next: text(next),
+      hint: text(hint),
+      saveState: text(document.querySelector('.save-state__text')),
+      progress: text(document.getElementById('progress-step')),
+      pageTitle: text(document.getElementById('page-title')),
+      surveyName: text(document.getElementById('survey-name')),
+      required: text(age && age.querySelector('.q__required')),
+      prompt: promptText(age && age.querySelector('.q__prompt')),
+      options: age ? [...age.querySelectorAll('.opt__label')].map((node)=>text(node)) : [],
+      footer: text(document.querySelector('.survey-foot p')),
+      langLabel: text(document.querySelector('.lang__label')),
+    };
+  })()`);
+}
+
+async function collectScenarioLanguage(s) {
+  return s.eval(`(()=>{
+    const text=(node)=> node ? node.textContent.replace(/\\s+/g,' ').trim() : null;
+    const promptText=(node)=>{
+      if(!node) return null;
+      const copy=node.cloneNode(true);
+      copy.querySelectorAll('.q__required,.q__optional').forEach((badge)=>badge.remove());
+      return text(copy);
+    };
+    const area=document.getElementById('input-s01__comment');
+    const q=document.getElementById('q-s01');
+    return {
+      commentLabel: text(q && q.querySelector('label[for="input-s01__comment"]')),
+      placeholder: area ? area.getAttribute('placeholder') : null,
+      prompt: promptText(q && q.querySelector('.q__prompt')),
+      optionLabels: q ? [...q.querySelectorAll('.opt__label')].map((node)=>text(node)) : [],
+      required: text(q && q.querySelector('.q__required')),
+    };
+  })()`);
+}
+
+/**
+ * Switching language must retranslate *everything*, not just the re-rendered
+ * question: the nav bar, the header, the progress label, the badges, the footer
+ * and the placeholders are all built outside the per-page render path.
+ */
+async function languageConsistencyTest() {
+  setScope('extra/language');
+
+  const dicts = {};
+  for (const code of ['en', 'zh', 'fr']) {
+    dicts[code] = flattenDict(JSON.parse(await readFile(path.join(ROOT, `i18n/${code}.json`), 'utf8')));
+  }
+  const pageIndex = surveyR1.pages.findIndex((page) => page.id === 'demographics') + 1;
+  const totalPages = surveyR1.pages.length;
+  const ageBlock = PAGE.demographics.blocks.find((block) => block.id === 'q_age');
+
+  const s = await Session.open();
+  try {
+    await openR1(s, 'en');
+    await passIntro(s);
+    await waitForPage(s, 'demographics');
+    const english = await collectSurveyLanguage(s);
+    check(english.htmlLang === 'en', 'language: the page starts in the requested language');
+
+    const audits = { en: english };
+    for (const code of ['zh', 'fr', 'en']) {
+      const switched = await switchLanguage(s, code);
+      check(Boolean(switched), `language: the switch to ${code} is accepted`);
+      const audit = await collectSurveyLanguage(s);
+      audits[code] = audit;
+
+      same(audit.htmlLang, code, `language: changing to ${code} updates the document language`);
+
+      // Every element that declares a translation must show the new dictionary's value.
+      const wrong = [];
+      for (const item of audit.dataI18n) {
+        const expected = dicts[code][item.key];
+        if (expected !== undefined && item.text !== expected) wrong.push({ key: item.key, text: item.text, expected });
+      }
+      check(wrong.length === 0, `language: every translated element is in ${code}`, wrong.slice(0, 4));
+
+      same(audit.back, `← ${dicts[code]['survey.nav.back']}`, `language: the Back button is in ${code}`);
+      same(audit.next, dicts[code]['survey.nav.next'], `language: the Continue button is in ${code}`);
+      same(audit.hint, dicts[code]['survey.nav.incomplete'], `language: the hint under the buttons is in ${code}`);
+      same(audit.required, dicts[code]['common.required'], `language: the Required badge is in ${code}`);
+      same(audit.langLabel, dicts[code]['common.languageShort'], `language: the language label is in ${code}`);
+      same(audit.pageTitle, PAGE.demographics.title[code], `language: the page heading is in ${code}`);
+      same(audit.prompt, ageBlock.prompt[code], `language: the question prompt is in ${code}`);
+      same(
+        audit.options,
+        ageBlock.options.map((option) => option.label[code]),
+        `language: the option labels are in ${code}`
+      );
+      same(
+        audit.progress,
+        dicts[code]['survey.progress.step'].replace('{current}', String(pageIndex)).replace('{total}', String(totalPages)),
+        `language: the progress label is in ${code}`
+      );
+      same(audit.footer, dicts[code]['survey.foot.privacy'], `language: the footer is in ${code}`);
+      check(
+        ['local', 'saved', 'saving', 'error']
+          .map((state) => dicts[code][`survey.save.${state}`])
+          .includes(audit.saveState),
+        `language: the save indicator is in ${code}`,
+        audit.saveState
+      );
+    }
+
+    // The reported bug: the Back button kept the language the page was loaded in.
+    check(audits.en.back !== audits.zh.back && audits.zh.back !== audits.fr.back, 'language: the Back button actually changes with the language');
+
+    // Placeholders and scenario labels are built per block, away from `render`.
+    await s.goto(`${url(`/survey.html?s=${SURVEY_R1}&lang=en`)}&edit=1`, 3400);
+    await s.waitFor("Boolean(window.__maelstromEdit)", { label: 'scenario page in edit mode' });
+    await s.eval("window.__maelstromEdit.goToPage('scenarios')");
+    await sleep(500);
+    const scenarioEn = await collectScenarioLanguage(s);
+    same(scenarioEn.commentLabel, dicts.en['survey.scenario.commentLabel'], 'language: the reasoning prompt starts in English');
+    for (const code of ['zh', 'fr']) {
+      await switchLanguage(s, code);
+      const scenario = await collectScenarioLanguage(s);
+      same(scenario.commentLabel, dicts[code]['survey.scenario.commentLabel'], `language: the reasoning prompt is in ${code}`);
+      same(scenario.placeholder, dicts[code]['survey.scenario.commentPlaceholder'], `language: the reasoning placeholder is in ${code}`);
+      same(scenario.prompt, dicts[code]['survey.scenario.prompt'], `language: the scenario question is in ${code}`);
+      same(scenario.required, dicts[code]['common.required'], `language: the scenario Required badge is in ${code}`);
+      check(
+        scenario.optionLabels.includes(dicts[code]['survey.scenario.neutral']),
+        `language: the Neutral option is in ${code}`,
+        scenario.optionLabels
+      );
+    }
+
+    // The homepage has its own static text and its own language switcher.
+    await s.goto(url('/?lang=en'), 2600);
+    const homeEn = await s.eval(`(()=>{
+      const text=(n)=>n?n.textContent.replace(/\\s+/g,' ').trim():null;
+      return {
+        htmlLang: document.documentElement.lang,
+        footer: text(document.querySelector('[data-i18n="home.footer.blurb"]')),
+        credit: text(document.querySelector('[data-i18n="common.generated"]')),
+        privacy: text(document.querySelector('[data-i18n="home.footer.privacy"]')),
+      };
+    })()`);
+    same(homeEn.htmlLang, 'en', 'language: ?lang=en overrides a stored preference on the homepage');
+    same(homeEn.footer, dicts.en['home.footer.blurb'], 'language: the homepage footer starts in English');
+    same(homeEn.credit, dicts.en['common.generated'], 'language: the DeepSeek credit starts in English');
+    await switchLanguage(s, 'zh');
+    const homeZh = await s.eval(`(()=>{
+      const text=(n)=>n?n.textContent.replace(/\\s+/g,' ').trim():null;
+      return {
+        htmlLang: document.documentElement.lang,
+        footer: text(document.querySelector('[data-i18n="home.footer.blurb"]')),
+        credit: text(document.querySelector('[data-i18n="common.generated"]')),
+      };
+    })()`);
+    same(homeZh.htmlLang, 'zh', 'language: the homepage language is updated');
+    same(homeZh.footer, dicts.zh['home.footer.blurb'], 'language: the homepage footer is in Chinese');
+    same(homeZh.credit, dicts.zh['common.generated'], 'language: the homepage DeepSeek credit is in Chinese');
+  } catch (error) {
+    record(false, `language consistency crashed: ${error.message}`);
+  } finally {
+    await s.close();
+  }
+}
+
 /* --- CSV export ----------------------------------------------------------- */
 
 /** RFC4180-ish reader: handles quoted cells, embedded commas and newlines. */
@@ -2167,6 +2380,8 @@ try {
     }
     head('CSV export');
     await csvExportTest();
+    head('Language consistency');
+    await languageConsistencyTest();
   }
 
   if (TIERS.includes('data')) {
