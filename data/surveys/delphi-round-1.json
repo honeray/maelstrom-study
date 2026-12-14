@@ -11,7 +11,7 @@
   "title": {
     "en": "Music Evaluation Survey (Preliminary Round 1)",
     "zh": "音乐评价调查（第一轮预调查）",
-    "fr": "Enquête sur l'évaluation musicale (tour préliminaire 1)"
+    "fr": "Enquête sur l'évaluation musicale (partie préliminaire 1)"
   },
   "shortTitle": {
     "en": "Preliminary Round 1",
@@ -34,7 +34,7 @@
           "text": {
             "en": "Welcome to the **first round** of preliminary surveys concerning how musicians evaluate music!",
             "zh": "欢迎参加关于音乐家如何评价音乐的**第一轮**初步问卷调查！",
-            "fr": "Bienvenue au **premier tour** des enquêtes préliminaires sur la manière dont les musiciens évaluent la musique !"
+            "fr": "Bienvenue à la **première partie** des enquêtes préliminaires sur la manière dont les musiciens évaluent la musique !"
           }
         },
         {
@@ -42,7 +42,7 @@
           "text": {
             "en": "This first round prioritizes **free response** and **personal opinions**; many questions will give you the chance to write freely without the constraints of predetermined options.",
             "zh": "本轮问卷侧重**自由作答**与**个人观点**；许多问题将让您在没有预设选项限制的情况下自由书写。",
-            "fr": "Ce premier tour privilégie les **réponses libres** et les **opinions personnelles** ; de nombreuses questions vous donneront l'occasion d'écrire librement, sans les contraintes d'options prédéfinies."
+            "fr": "Cette première partie privilégie les **réponses libres** et les **opinions personnelles** ; de nombreuses questions vous donneront l'occasion d'écrire librement, sans contraintes d'options prédéfinies."
           }
         },
         {
@@ -50,7 +50,7 @@
           "text": {
             "en": "All responses are **anonymized**. The only identifying information we will have of you will be the **eight-character tag** you generate during this survey. Once you have this tag, **please keep it safe**; if you lose this tag, we will not be able to identify which responses are yours in future surveys.",
             "zh": "所有回答均**匿名**。我们掌握的唯一身份信息是您在本问卷中生成的**八位字符标签**。生成后，**请务必妥善保管**；若遗失该标签，我们将无法在后续问卷中识别哪些回答属于您。",
-            "fr": "Toutes les réponses sont **anonymisées**. La seule information permettant de vous identifier sera l'**étiquette de huit caractères** que vous générerez au cours de cette enquête. Une fois cette étiquette obtenue, **conservez-la précieusement** ; si vous la perdez, nous ne pourrons pas déterminer quelles réponses sont les vôtres lors des enquêtes ultérieures."
+            "fr": "Toutes les réponses sont **anonymisées**. La seule information permettant de vous identifier sera l'**identifiant de huit caractères** que vous générerez au cours de cette enquête. Une fois cet identifiant obtenu, **conservez-le précieusement** ; si vous le perdez, nous ne pourrons pas déterminer quelles réponses sont les vôtres lors des enquêtes ultérieures."
           }
         },
         {
@@ -66,7 +66,7 @@
           "text": {
             "en": "If you have read the above and are ready to begin, please check the box below and proceed to the next page.",
             "zh": "如果您已阅读以上内容并准备开始，请勾选下方方框并进入下一页。",
-            "fr": "Si vous avez lu ce qui précède et êtes prêt(e) à commencer, veuillez cocher la case ci-dessous et passer à la page suivante."
+            "fr": "Si vous avez lu ce qui précède et êtes prêt·e à commencer, veuillez cocher la case ci-dessous et passer à la page suivante."
           }
         },
         {
@@ -76,7 +76,7 @@
           "label": {
             "en": "I have read through the above introduction and am ready to begin.",
             "zh": "我已阅读以上介绍，并准备开始。",
-            "fr": "J'ai lu l'introduction ci-dessus et je suis prêt(e) à commencer."
+            "fr": "J'ai lu l'introduction ci-dessus et je suis prêt·e à commencer."
           }
         }
       ]
@@ -84,14 +84,14 @@
     {
       "id": "tag",
       "eyebrow": { "en": "Step 1 of 2", "zh": "第 1 步（共 2 步）", "fr": "Étape 1 sur 2" },
-      "title": { "en": "Getting Your Tag", "zh": "获取您的标签", "fr": "Obtenir votre étiquette" },
+      "title": { "en": "Getting Your Tag", "zh": "获取您的标签", "fr": "Obtenir votre identifiant" },
       "blocks": [
         {
           "type": "prose",
           "text": {
             "en": "Since this is the first round of surveys, please generate your **eight-character tag** now.",
             "zh": "由于这是第一轮问卷，请现在生成您的**八位字符标签**。",
-            "fr": "Comme il s'agit du premier tour d'enquêtes, veuillez générer dès maintenant votre **étiquette de huit caractères**."
+            "fr": "Comme il s'agit de la première partie d'enquêtes, veuillez générer dès maintenant votre **identifiant de huit caractères**."
           }
         },
         {
@@ -99,7 +99,7 @@
           "text": {
             "en": "We will not collect any identifying data from you besides this tag, so **please keep this tag safe. If you lose it, we will be unable to confirm which surveys in the future are yours.**",
             "zh": "除该标签外，我们不会收集您的任何身份信息，因此**请妥善保管此标签。若遗失该标签，我们将无法确认后续问卷中哪些回答属于您。**",
-            "fr": "Nous ne recueillerons aucune donnée permettant de vous identifier en dehors de cette étiquette ; **conservez donc précieusement cette étiquette. Si vous la perdez, nous ne pourrons pas confirmer quelles enquêtes futures sont les vôtres.**"
+            "fr": "Nous ne recueillerons aucune donnée permettant de vous identifier en dehors de cet identifiant ; **conservez donc précieusement cet identifiant. Si vous le perdez, nous ne pourrons pas confirmer quelles réponses aux enquêtes futures sont les vôtres.**"
           }
         },
         { "type": "tagGenerate", "id": "tag" },
@@ -108,7 +108,7 @@
           "text": {
             "en": "Once you have generated the eight-character tag and pasted it somewhere you can retrieve it later, please check the box below when you are ready to continue.",
             "zh": "生成八位字符标签并将其粘贴到日后可以找回的位置后，请在准备继续时勾选下方方框。",
-            "fr": "Une fois l'étiquette de huit caractères générée et collée à un endroit où vous pourrez la retrouver, veuillez cocher la case ci-dessous lorsque vous êtes prêt(e) à continuer."
+            "fr": "Une fois l'identifiant de huit caractères généré et sauvegargé à un endroit où vous pourrez le retrouver, veuillez cocher la case ci-dessous lorsque vous êtes prêt·e à continuer."
           }
         },
         {
@@ -118,7 +118,7 @@
           "label": {
             "en": "I have generated my eight-character tag and pasted it somewhere I can retrieve it in the future.",
             "zh": "我已生成八位字符标签，并将其粘贴到日后可以找回的位置。",
-            "fr": "J'ai généré mon étiquette de huit caractères et je l'ai collée à un endroit où je pourrai la retrouver à l'avenir."
+            "fr": "J'ai généré mon identifiant de huit caractères et je l'ai sauvegardé à un endroit où je pourrai le retrouver à l'avenir."
           }
         },
         { "type": "resumePrompt" }
@@ -196,19 +196,19 @@
           "prompt": {
             "en": "What is your highest level of formal music education (either currently pursuing or already obtained)?",
             "zh": "您目前已获得或正在攻读的最高正式音乐教育学历是？",
-            "fr": "Quel est votre plus haut niveau de formation musicale formelle (en cours ou déjà obtenu) ?"
+            "fr": "Quel est votre plus haut niveau de formation musicale (en cours ou déjà obtenu) ?"
           },
           "options": [
             {
               "id": "undergraduate",
-              "label": { "en": "Undergraduate", "zh": "本科", "fr": "Licence (undergraduate)" }
+              "label": { "en": "Undergraduate", "zh": "本科", "fr": "Licence (undergraduate) ou équivalent" }
             },
             {
               "id": "postgraduate_ma",
               "label": {
                 "en": "Postgraduate (MA, MM, GD, etc.)",
                 "zh": "研究生（硕士、音乐硕士、研究生文凭等）",
-                "fr": "Master (MA, MM, diplôme d'études supérieures, etc.)"
+                "fr": "Master (MA, MM, diplôme d'études supérieures, etc.) ou équivalent"
               }
             },
             {
@@ -241,7 +241,7 @@
           "prompt": {
             "en": "In which country did you receive the majority of your formal music education?",
             "zh": "您的大部分正式音乐教育是在哪个国家接受的？",
-            "fr": "Dans quel pays avez-vous reçu la majeure partie de votre formation musicale formelle ?"
+            "fr": "Dans quel pays avez-vous reçu la majeure partie de votre formation musicale ?"
           },
           "options": [
             { "id": "china", "label": { "en": "China", "zh": "中国", "fr": "Chine" } },
@@ -278,7 +278,7 @@
           "prompt": {
             "en": "Have you knowingly listened to AI music before?",
             "zh": "您是否曾明确听过 AI 生成的音乐？",
-            "fr": "Avez-vous déjà écouté de la musique générée par IA en le sachant ?"
+            "fr": "Avez-vous déjà écouté de la musique générée par IA volontairement ?"
           },
           "options": [
             { "id": "yes", "label": { "en": "Yes", "zh": "是", "fr": "Oui" } },
@@ -293,7 +293,7 @@
           "prompt": {
             "en": "What specific field(s) of music (composition, performance, instrument(s), etc.) do you mainly focus on?",
             "zh": "您主要专注于哪些具体的音乐领域（作曲、演奏、乐器等）？",
-            "fr": "Sur quel(s) domaine(s) musical(aux) précis (composition, interprétation, instrument(s), etc.) vous concentrez-vous principalement ?"
+            "fr": "Sur quel(s) domaine(s) musical(aux) précis (composition, interprétation, instrument(s), etc.) vous concentrez-vous principalement dans votre pratique ?"
           }
         },
         {
@@ -323,7 +323,7 @@
           "prompt": {
             "en": "Do you believe knowing whether a piece of music is AI-generated is important to music evaluation?",
             "zh": "您认为，了解一首音乐是否由 AI 生成，对音乐评价是否重要？",
-            "fr": "Selon vous, savoir si une œuvre musicale est générée par IA est-il important pour l'évaluation musicale ?"
+            "fr": "Selon vous, savoir si une œuvre musicale est générée par IA est-il important pour son évaluation musicale ?"
           },
           "options": [
             {
@@ -370,7 +370,7 @@
       "title": {
         "en": "Factors of Music Evaluation",
         "zh": "音乐评价的因素",
-        "fr": "Facteurs de l'évaluation musicale"
+        "fr": "Facteurs en jeu lors de l'évaluation musicale"
       },
       "blocks": [
         {
@@ -470,7 +470,7 @@
               "sub": {
                 "en": "Evaluates the musical and emotional continuity across different sections of the song, including intro, verse, chorus, and outro.",
                 "zh": "评估歌曲不同段落（前奏、主歌、副歌、尾声）之间在音乐与情感上的连续性。",
-                "fr": "Évalue la continuité musicale et émotionnelle entre les différentes sections de la chanson, y compris l'introduction, le couplet, le refrain et la conclusion."
+                "fr": "Évalue la continuité musicale et émotionnelle entre les différentes sections de la chanson, y compris l'introduction, le couplet, le refrain et l'outro."
               }
             },
             {
@@ -524,7 +524,7 @@
               "sub": {
                 "en": "Evaluates how well a piece of music aligns with the text used to describe what the piece should sound like (in AI music systems, the inputted prompt).",
                 "zh": "评估音乐作品与描述其应有效果的文本之间的契合程度（在 AI 音乐系统中，即为输入的提示词）。",
-                "fr": "Évalue dans quelle mesure une œuvre musicale correspond au texte décrivant ce qu'elle devrait donner à entendre (dans les systèmes de musique par IA, le prompt saisi)."
+                "fr": "Évalue dans quelle mesure une œuvre musicale correspond au texte décrivant ce qu'elle devrait être (dans les systèmes de musique par IA, le prompt saisi)."
               }
             }
           ]
@@ -536,7 +536,7 @@
           "prompt": {
             "en": "Please explain the reasoning behind your selections here.",
             "zh": "请在此说明您做出这些选择的理由。",
-            "fr": "Veuillez expliquer ici le raisonnement qui sous-tend vos sélections."
+            "fr": "Veuillez expliquer ici le raisonnement derrière vos sélections."
           }
         },
         {
@@ -575,7 +575,7 @@
           "prompt": {
             "en": "Please explain the reasoning behind your response here.",
             "zh": "请在此说明您做出该回答的理由。",
-            "fr": "Veuillez expliquer ici le raisonnement qui sous-tend votre réponse."
+            "fr": "Veuillez expliquer ici le raisonnement derrière votre réponse."
           }
         },
         {
@@ -590,7 +590,7 @@
           "statement": {
             "en": "\"Accurate music evaluation can be achieved by examining **only** its aural content, i.e. its sound. In other words, non-aural factors (e.g. composer background, culture, human relationships, etc.) do **not** need to be considered to accurately evaluate music.\"",
             "zh": "“只要考察其听觉内容（即声音本身），就能实现准确的音乐评价。换言之，为了准确评价音乐，**无需**考虑非听觉因素（如作曲家背景、文化、人际关系等）。”",
-            "fr": "« Une évaluation musicale précise peut être obtenue en examinant **uniquement** son contenu sonore, c'est-à-dire son son. Autrement dit, le contexte non sonore (p. ex. le parcours du compositeur, la culture, les relations humaines, etc.) n'a **pas** besoin d'être pris en compte pour évaluer précisément la musique. »"
+            "fr": "« Une évaluation musicale précise peut être obtenue en examinant **uniquement** son contenu sonore. Autrement dit, le contexte non sonore (par ex., le parcours du compositeur, la culture, les relations humaines, etc.) n'a **pas** besoin d'être pris en compte pour évaluer précisément la musique. »"
           },
           "options": [
             { "id": "agree", "label": { "en": "Agree", "zh": "同意", "fr": "D'accord" } },
@@ -614,7 +614,7 @@
           "prompt": {
             "en": "Please explain the reasoning behind your response here.",
             "zh": "请在此说明您做出该回答的理由。",
-            "fr": "Veuillez expliquer ici le raisonnement qui sous-tend votre réponse."
+            "fr": "Veuillez expliquer ici le raisonnement derrière votre réponse."
           }
         },
         {
@@ -624,7 +624,7 @@
           "prompt": {
             "en": "What factors would you, as a musician, use to accurately evaluate music? Are there any factors you believe are important to music evaluation that have not yet been mentioned in this survey?",
             "zh": "作为音乐家，您会使用哪些因素来准确评价音乐？您是否认为还有一些对音乐评价很重要、但本问卷尚未提及的因素？",
-            "fr": "Quels facteurs utiliseriez-vous, en tant que musicien(ne), pour évaluer précisément la musique ? Y a-t-il des facteurs que vous jugez importants pour l'évaluation musicale et qui n'ont pas encore été mentionnés dans cette enquête ?"
+            "fr": "Quels facteurs utiliseriez-vous, en tant que musicien·ne, pour évaluer précisément la musique ? Y a-t-il des facteurs que vous jugez importants pour l'évaluation musicale et qui n'ont pas encore été mentionnés dans cette enquête ?"
           }
         },
         {
@@ -634,7 +634,7 @@
           "prompt": {
             "en": "What aspects of musicianship (e.g. authenticity, virtuosity, etc.) do you believe are positively impacted by a piece of music being AI-generated, if any? Why?",
             "zh": "您认为一首音乐由 AI 生成，会对音乐素养的哪些方面（如真实性、技艺精湛度等）产生积极影响（如果有的话）？为什么？",
-            "fr": "Quels aspects du métier de musicien (p. ex. l'authenticité, la virtuosité, etc.) estimez-vous positivement influencés par le fait qu'une œuvre musicale soit générée par IA, le cas échéant ? Pourquoi ?"
+            "fr": "Quels aspects du métier de musicien (par ex. l'authenticité, la virtuosité, etc.) estimez-vous positivement influencés par le fait qu'une œuvre musicale soit générée par IA, le cas échéant ? Pourquoi ?"
           }
         },
         {
@@ -644,7 +644,7 @@
           "prompt": {
             "en": "What aspects of musicianship (e.g. authenticity, virtuosity, etc.) do you believe are negatively impacted by a piece of music being AI-generated, if any? Why?",
             "zh": "您认为一首音乐由 AI 生成，会对音乐素养的哪些方面（如真实性、技艺精湛度等）产生负面影响（如果有的话）？为什么？",
-            "fr": "Quels aspects du métier de musicien (p. ex. l'authenticité, la virtuosité, etc.) estimez-vous négativement influencés par le fait qu'une œuvre musicale soit générée par IA, le cas échéant ? Pourquoi ?"
+            "fr": "Quels aspects du métier de musicien (par ex. l'authenticité, la virtuosité, etc.) estimez-vous négativement influencés par le fait qu'une œuvre musicale soit générée par IA, le cas échéant ? Pourquoi ?"
           }
         }
       ]
@@ -659,7 +659,7 @@
           "text": {
             "en": "In this section, you will be given several pairs of contextual scenarios inspired by music in real life. For each pair, **assuming that the aural content (i.e. genre, melody, chord progressions, tempo, etc.) remains broadly constant between the two scenarios,** please respond with your preference (if any) for **which of the two scenarios you believe would lead to a better musical experience.** If you believe that there is no appreciable difference in the quality of music experience between the two scenarios, please respond as neutral.",
             "zh": "本部分将呈现若干组源自现实音乐情境的场景对。对于每一组场景，请**假定两种场景之间的听觉内容（即曲风、旋律、和弦进行、速度等）大致保持不变**，并说明您的偏好（如有），即您认为**哪一种场景会带来更好的音乐体验。** 如果您认为两种场景在音乐体验质量上没有明显差别，请选择“中立”。",
-            "fr": "Dans cette section, plusieurs paires de scénarios contextuels inspirés de la musique réelle vous seront présentées. Pour chaque paire, **en supposant que le contenu sonore (c'est-à-dire le genre, la mélodie, les progressions d'accords, le tempo, etc.) reste globalement constant entre les deux scénarios,** indiquez votre préférence (le cas échéant) quant à **celui des deux scénarios qui, selon vous, mènerait à une meilleure expérience musicale.** Si vous estimez qu'il n'y a pas de différence appréciable entre les deux scénarios, répondez « neutre »."
+            "fr": "Dans cette section, plusieurs paires de scénarios contextuels inspirés d'évênements musicaux réel, vous seront présentées. Pour chaque paire, **en supposant que le contenu sonore (c'est-à-dire le genre, la mélodie, les progressions d'accords, le tempo, etc.) reste globalement constant entre les deux scénarios,** indiquez votre préférence (le cas échéant) quant à **celui des deux scénarios qui, selon vous, mènerait à une meilleure expérience musicale.** Si vous estimez qu'il n'y a pas de différence appréciable entre les deux scénarios, répondez « neutre »."
           }
         },
         {
@@ -669,12 +669,12 @@
           "a": {
             "en": "An emotional song with English lyrics is sung to an English-speaking audience.",
             "zh": "一首英文歌词的情感歌曲，唱给英语听众。",
-            "fr": "Une chanson émouvante aux paroles anglaises est chantée devant un public anglophone."
+            "fr": "Une chanson émouvante aux paroles en anglais est chantée devant un public anglophone."
           },
           "b": {
             "en": "An emotional song with English lyrics is sung to a non-English-speaking audience.",
             "zh": "一首英文歌词的情感歌曲，唱给非英语听众。",
-            "fr": "Une chanson émouvante aux paroles anglaises est chantée devant un public non anglophone."
+            "fr": "Une chanson émouvante aux paroles en anglais est chantée devant un public non anglophone."
           },
           "followUp": {
             "prompt": { "en": "To what extent?", "zh": "程度如何？", "fr": "Dans quelle mesure ?" },
@@ -692,12 +692,12 @@
           "a": {
             "en": "A singer who espouses feminist views collaborates with an alleged sexual abuser to compose and perform a song conveying the value of feminist ideals.",
             "zh": "一位女性主义歌手与一名被指控性侵者合作演唱女性主义歌曲。",
-            "fr": "Une chanteuse qui défend des idées féministes collabore avec une personne accusée d'agression sexuelle pour composer et interpréter une chanson portant les valeurs féministes."
+            "fr": "Une chanteuse qui défend des idées féministes collabore avec une personne accusée d'agression sexuelle pour composer et interpréter une chanson portant des valeurs féministes."
           },
           "b": {
             "en": "A singer who espouses feminist views composes and performs a song conveying the value of feminist ideals.",
             "zh": "一位秉持女性主义观点的歌手独自创作并演唱一首传达女性主义理想的歌曲。",
-            "fr": "Une chanteuse qui défend des idées féministes compose et interprète une chanson portant les valeurs féministes."
+            "fr": "Une chanteuse qui défend des idées féministes compose et interprète une chanson portant des valeurs féministes."
           },
           "followUp": {
             "prompt": { "en": "To what extent?", "zh": "程度如何？", "fr": "Dans quelle mesure ?" },
@@ -951,7 +951,7 @@
           "text": {
             "en": "Thank you for making it through this first round of surveys! If there is anything else that you would like to add, please feel free to use the text box below to express your last thoughts.",
             "zh": "感谢您完成第一轮问卷！如果您还有其他想补充的内容，欢迎使用下方文本框写下您最后的想法。",
-            "fr": "Merci d'avoir parcouru ce premier tour d'enquêtes ! Si vous souhaitez ajouter quelque chose, n'hésitez pas à utiliser la zone de texte ci-dessous pour exprimer vos dernières réflexions."
+            "fr": "Merci d'avoir parcouru cette première partie d'enquêtes ! Si vous souhaitez ajouter quelque chose, n'hésitez pas à utiliser la zone de texte ci-dessous pour exprimer vos dernières réflexions."
           }
         },
         {
@@ -971,7 +971,7 @@
           "text": {
             "en": "Once you submit, your responses are locked. You will still be able to see your eight-character tag on the next page.",
             "zh": "提交后，您的回答将被锁定。您仍然可以在下一页查看自己的八位字符标签。",
-            "fr": "Une fois envoyées, vos réponses seront verrouillées. Vous pourrez toujours consulter votre étiquette de huit caractères sur la page suivante."
+            "fr": "Une fois envoyées, vos réponses seront verrouillées. Vous pourrez toujours consulter votre identifiant de huit caractères sur la page suivante."
           }
         }
       ]
@@ -986,7 +986,7 @@
           "text": {
             "en": "In case you need to refer to it again, here is your **eight-character tag**, which will be needed for future surveys in this study.",
             "zh": "如需再次查阅，以下是您的**八位字符标签**，后续问卷将需要使用它。",
-            "fr": "Au cas où vous auriez besoin de la consulter à nouveau, voici votre **étiquette de huit caractères**, nécessaire pour les enquêtes futures de cette étude."
+            "fr": "Au cas où vous auriez besoin de le consulter à nouveau, voici votre **identifiant de huit caractères**, nécessaire pour les enquêtes futures de cette étude."
           }
         },
         { "type": "tagDisplay" },
