@@ -27,14 +27,14 @@
   "pages": [
     {
       "id": "lookup",
-      "title": { "en": "Welcome Back", "zh": "欢迎回来", "fr": "Bon retour" },
+      "title": { "en": "Welcome Back", "zh": "欢迎回来", "fr": "Bienvenue à nouveau" },
       "blocks": [
         {
           "type": "prose",
           "text": {
             "en": "Welcome! Please enter your **eight-character tag** to continue.",
             "zh": "欢迎！请输入您的**八位字符标签**以继续。",
-            "fr": "Bienvenue ! Veuillez saisir votre **étiquette de huit caractères** pour continuer."
+            "fr": "Bienvenue ! Veuillez saisir votre **identifiant de huit caractères** pour continuer."
           }
         },
         {
@@ -49,14 +49,14 @@
           "text": {
             "en": "We use this tag to find the answers you gave in the previous round and load them for you. If you cannot find your tag, the option below lets you continue anyway — but your two rounds will not be linked.",
             "zh": "我们使用该标签查找您在上一轮的回答并为您载入。如果您找不到标签，可以使用下方选项继续——但您的两轮回答将无法关联。",
-            "fr": "Cette étiquette nous permet de retrouver les réponses que vous avez données au tour précédent et de les charger. Si vous ne retrouvez pas votre étiquette, l'option ci-dessous vous permet de continuer malgré tout — mais vos deux tours ne seront pas reliés."
+            "fr": "Cet identifiant nous permet de retrouver les réponses que vous avez données au tour précédent et de les charger. Si vous ne retrouvez pas votre identifiant, l'option ci-dessous vous permet de continuer malgré tout — mais vos réponses aux deux parties ne seront pas reliées."
           }
         }
       ]
     },
     {
       "id": "report_read",
-      "eyebrow": { "en": "Round 2", "zh": "第二轮", "fr": "Tour 2" },
+      "eyebrow": { "en": "Round 2", "zh": "第二轮", "fr": "Partie 2" },
       "title": { "en": "Before You Review", "zh": "复核之前", "fr": "Avant votre révision" },
       "blocks": [
         {
@@ -64,7 +64,7 @@
           "text": {
             "en": "The summary report of the previous round brings together the anonymized responses of all the experts who took part. If you would like to read it again before reviewing your own answers, open it below.",
             "zh": "上一轮的汇总报告汇集了所有参与专家的匿名回答。如果您想在复核自己的回答前再次阅读，请点击下方链接打开。",
-            "fr": "Le rapport de synthèse du tour précédent rassemble les réponses anonymisées de tous les experts qui y ont participé. Si vous souhaitez le relire avant de revoir vos propres réponses, ouvrez-le ci-dessous."
+            "fr": "Le rapport de synthèse de la partie précédente rassemble les réponses anonymisées de tous les experts qui y ont participé. Si vous souhaitez le relire avant de revoir vos propres réponses, ouvrez-le ci-dessous."
           }
         },
         {
@@ -74,7 +74,7 @@
           "label": {
             "en": "Read the Round 1 summary report",
             "zh": "阅读第一轮汇总报告",
-            "fr": "Lire le rapport de synthèse du tour 1"
+            "fr": "Lire le rapport de synthèse de la partie 1"
           },
           "note": {
             "en": "Opens in a new tab, so this survey stays open.",
@@ -88,22 +88,22 @@
           "label": {
             "en": "I have read the summary report from the previous round and am ready to review my previous responses.",
             "zh": "我已阅读上一轮的汇总报告，并准备好复核我此前的回答。",
-            "fr": "J'ai lu le rapport de synthèse du tour précédent et je suis prêt(e) à revoir mes réponses précédentes."
+            "fr": "J'ai lu le rapport de synthèse de la partie précédente et je suis prêt·e à revoir mes réponses précédentes."
           }
         }
       ]
     },
     {
       "id": "welcome",
-      "eyebrow": { "en": "Round 2", "zh": "第二轮", "fr": "Tour 2" },
-      "title": { "en": "Welcome to Round 2", "zh": "欢迎参加第二轮", "fr": "Bienvenue au tour 2" },
+      "eyebrow": { "en": "Round 2", "zh": "第二轮", "fr": "Partie 2" },
+      "title": { "en": "Welcome to Round 2", "zh": "欢迎参加第二轮", "fr": "Bienvenue à la partie 2" },
       "blocks": [
         {
           "type": "prose",
           "text": {
             "en": "Welcome to the **second round** of preliminary surveys! Now that you have seen the summary report of anonymized responses from your fellow experts, you will have a chance to **modify** your answers from the previous round of surveys.",
             "zh": "欢迎参加**第二轮**预调查！在看过同行专家的匿名回答汇总报告之后，您将有机会**修改**自己在上一轮问卷中的回答。",
-            "fr": "Bienvenue au **deuxième tour** des enquêtes préliminaires ! Maintenant que vous avez pris connaissance du rapport de synthèse des réponses anonymisées de vos confrères, vous aurez l'occasion de **modifier** vos réponses au tour précédent."
+            "fr": "Bienvenue à la **deuxième partie** des enquêtes préliminaires ! Maintenant que vous avez pris connaissance du rapport de synthèse des réponses anonymisées de vos confrères, vous aurez l'occasion de **modifier** vos réponses de la partie précédente."
           }
         },
         {
@@ -120,7 +120,7 @@
           "text": {
             "en": "Your previous answers are already filled in on the following pages. Change only what you want to change, then submit at the end. Your Round 1 answers are kept unchanged, so the study can compare the two rounds.",
             "zh": "您在上一轮的回答已自动填入后续页面。只需修改您想修改的内容，最后提交即可。您第一轮的回答会原样保留，以便研究比较两轮结果。",
-            "fr": "Vos réponses précédentes sont déjà remplies sur les pages suivantes. Ne modifiez que ce que vous souhaitez modifier, puis envoyez à la fin. Vos réponses du tour 1 restent inchangées, afin que l'étude puisse comparer les deux tours."
+            "fr": "Vos réponses précédentes sont déjà remplies sur les pages suivantes. Ne modifiez que ce que vous souhaitez modifier, puis envoyez à la fin. Vos réponses de la partie 1 restent inchangées, afin que l'étude puisse comparer les deux parties."
           }
         },
         {
@@ -171,14 +171,14 @@
     {
       "id": "done",
       "kind": "completion",
-      "title": { "en": "Thank you for Round 2!", "zh": "感谢您完成第二轮！", "fr": "Merci pour le tour 2 !" },
+      "title": { "en": "Thank you for Round 2!", "zh": "感谢您完成第二轮！", "fr": "Merci pour vos réponses à la partie 2 !" },
       "blocks": [
         {
           "type": "prose",
           "text": {
             "en": "Your revised responses have been saved. Your Round 1 answers were kept as they were, so the study can compare how the group's views changed.",
             "zh": "您的修订回答已保存。您第一轮的回答保持原样，以便研究比较专家组意见的变化。",
-            "fr": "Vos réponses révisées ont été enregistrées. Vos réponses du tour 1 ont été conservées telles quelles, afin que l'étude puisse comparer l'évolution des points de vue du groupe."
+            "fr": "Vos réponses révisées ont été enregistrées. Vos réponses de la partie 1 ont été conservées telles quelles, afin que l'étude puisse comparer l'évolution des points de vue du groupe."
           }
         },
         {
@@ -186,7 +186,7 @@
           "text": {
             "en": "Here is your **eight-character tag** again, in case you need it for the next round.",
             "zh": "以下是您的**八位字符标签**，以备下一轮使用。",
-            "fr": "Voici de nouveau votre **étiquette de huit caractères**, au cas où vous en auriez besoin pour le prochain tour."
+            "fr": "Voici de nouveau votre **identifiant de huit caractères**, au cas où vous en auriez besoin pour la prochaine partie."
           }
         },
         { "type": "tagDisplay" },
