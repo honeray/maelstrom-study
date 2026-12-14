@@ -15,16 +15,16 @@
     "hero": {
       "kicker": "Projet MAELStrOM",
       "title": "Musicking-Aware Evaluation Learned from Structured Objectives of Music",
-      "lede": "Comment les musiciens et les pédagogues décident-ils qu'une œuvre musicale est bonne ? Il s'agit d'une étude anonymisée à plusieurs tours, menée dans trois pays, sur les facteurs mobilisés pour évaluer la musique, y compris la musique produite par l'IA.",
+      "lede": "Comment les musiciens et les pédagogues décident-ils de la qualité d'une œuvre musicale ? Cette enquête est une étude anonymisée en plusieurs parties, menée dans trois pays, sur les facteurs mobilisés pour évaluer la musique, y compris la musique produite par l'IA.",
       "cta": "Commencer l'enquête",
       "ctaNone": "Voir les enquêtes",
-      "secondary": "J'ai déjà une étiquette"
+      "secondary": "J'ai déjà un identifiant"
     },
     "surveys": {
-      "title": "Tours d'enquête",
-      "sub": "Chaque tour s'ouvre lorsque le précédent se termine. Vous pouvez quitter et revenir à tout moment.",
+      "title": "Parties de l'enquête",
+      "sub": "Chaque partie s'ouvre lorsque la précédente est terminée. Vous pouvez quitter et revenir à tout moment.",
       "count": "{open} sur {total} ouverts",
-      "countNone": "{total} tours"
+      "countNone": "{total} parties"
     },
     "status": {
       "open": "Ouvert",
@@ -42,34 +42,34 @@
     "flow": {
       "title": "Comment se déroule l'étude",
       "sub": "Le même panel d'experts répond à chaque tour, ce qui permet au groupe de converger vers un consensus.",
-      "oneTitle": "Générez votre étiquette",
-      "oneText": "Une étiquette de huit caractères est créée pour vous. C'est le seul identifiant dont nous disposons, alors conservez-la en lieu sûr.",
-      "twoTitle": "Complétez le tour",
-      "twoText": "Les réponses sont sauvegardées automatiquement. Vous pouvez fermer l'onglet et reprendre plus tard avec votre étiquette.",
+      "oneTitle": "Générez votre identifiant",
+      "oneText": "Un identifiant de huit caractères est créé pour vous. C'est le seul moyen dont nous disposons pour vous identifier, alors conservez-le en lieu sûr.",
+      "twoTitle": "Complétez la partie",
+      "twoText": "Les réponses sont sauvegardées automatiquement. Vous pouvez fermer l'onglet et reprendre plus tard en utilisant votre identifiant.",
       "threeTitle": "Lisez la synthèse",
-      "threeText": "Lorsqu'un tour se termine, une synthèse anonymisée des réponses de tous les experts sera publiée sur cette page.",
-      "fourTitle": "Révisez au tour suivant",
-      "fourText": "Au tour suivant, vos réponses précédentes sont chargées : vous pouvez les conserver ou les modifier."
+      "threeText": "Lorsqu'une partie se termine, une synthèse anonymisée des réponses de tous les experts sera publiée sur cette page.",
+      "fourTitle": "Révisez à la partie suivante",
+      "fourText": "A la partie suivante, vos réponses précédentes sont chargées : vous pouvez les conserver ou les modifier."
     },
     "docs": {
       "title": "Documents de l'étude",
       "sub": "Rapports de synthèse anonymisés et documents de l'étude publiés par le coordinateur de l'étude.",
-      "empty": "Aucun document n'a encore été publié. Les rapports de synthèse apparaîtront ici après la clôture de chaque tour."
+      "empty": "Aucun document n'a encore été publié. Les rapports de synthèse apparaîtront ici après la clôture de chaque partie."
     },
     "resume": {
       "title": "Vous revenez à l'étude ?",
-      "body": "Saisissez l'étiquette de huit caractères générée précédemment pour reprendre exactement où vous vous êtes arrêté(e).",
-      "label": "Votre étiquette",
+      "body": "Saisissez l'identifant de huit caractères généré précédemment pour reprendre exactement où vous vous êtes arrêté·e.",
+      "label": "Votre identifiant",
       "placeholder": "ABCD2345",
       "submit": "Retrouver mes réponses",
-      "invalid": "Une étiquette comporte exactement 8 lettres ou chiffres.",
-      "none": "Nous n'avons trouvé aucune enquête inachevée pour cette étiquette. Elle est peut-être déjà terminée — vérifiez aussi que l'étiquette est exacte.",
+      "invalid": "Un identifiant comporte exactement 8 lettres ou chiffres.",
+      "none": "Nous n'avons trouvé aucune enquête inachevée pour cet identifiant. Elle est peut-être déjà terminée — vérifiez aussi que l'identifant est correct.",
       "noneOpen": "Aucune enquête n'est ouverte pour le moment."
     },
     "footer": {
-      "blurb": "Le projet MAELStrOM étudie la manière dont la musique est évaluée par de vrais musiciens, en se concentrant sur la musique produite par l'IA et son impact non sonore sur la perception de la qualité musicale.",
+      "blurb": "Le projet MAELStrOM étudie la manière dont la musique est évaluée par les musiciens, en se concentrant sur la musique produite par l'IA et son impact non sonore sur la perception de la qualité musicale.",
       "contactTitle": "Contact",
-      "privacy": "Les réponses sont anonymes et identifiées uniquement par l'étiquette de huit caractères du participant. Les réponses anonymisées collectées devraient éventuellement être rendues publiques sous une licence CC BY-NC-SA 4.0."
+      "privacy": "Les réponses sont anonymes et identifiées uniquement par l'identifiant de huit caractères du participant. Les réponses anonymisées collectées devraient éventuellement être rendues publiques sous une licence CC BY-NC-SA 4.0."
     },
     "offline": "Ce site n'est pas encore relié au serveur de réponses — les réponses sont enregistrées uniquement dans ce navigateur.",
     "error": {
@@ -102,7 +102,7 @@
       "required": "Cette question est obligatoire.",
       "fix": "Veuillez répondre aux questions signalées.",
       "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
-      "lookupOffline": "La recherche d'une étiquette nécessite une connexion au serveur de l'étude.",
+      "lookupOffline": "La recherche d'un identifiant nécessite une connexion au serveur de l'étude.",
       "loadFailed": "Cette enquête n'a pas pu être chargée. Veuillez actualiser la page ou contacter le coordinateur de l'étude.",
       "notFound": {
         "title": "Enquête introuvable",
@@ -110,31 +110,31 @@
       }
     },
     "tag": {
-      "generate": "Générer mon étiquette",
-      "regenerate": "Générer une nouvelle étiquette",
-      "copy": "Copier l'étiquette",
+      "generate": "Générer mon identifiant",
+      "regenerate": "Générer un nouvel identifiant",
+      "copy": "Copier l'identifiant",
       "copied": "Copié dans le presse-papiers.",
-      "copyManually": "La copie a échoué — veuillez sélectionner et copier l'étiquette manuellement.",
-      "cardHint": "Conservez-la en lieu sûr. Vous en aurez besoin à chaque tour.",
-      "keepSafe": "Conservez-la en lieu sûr — vous en aurez besoin à chaque tour.",
-      "enterLabel": "Étiquette de huit caractères",
+      "copyManually": "La copie a échoué — veuillez sélectionner et copier l'identifiant manuellement.",
+      "cardHint": "Conservez-le en lieu sûr. Vous en aurez besoin à chaque partie.",
+      "keepSafe": "Conservez-le en lieu sûr — vous en aurez besoin à chaque partie.",
+      "enterLabel": "Identifiant de huit caractères",
       "lookupButton": "Retrouver mes réponses",
       "resumeButton": "Reprendre",
-      "invalid": "Une étiquette comporte exactement 8 lettres ou chiffres.",
+      "invalid": "Un identifiant comporte exactement 8 lettres ou chiffres.",
       "found": "Vos réponses précédentes ont été retrouvées.",
-      "notFound": "Aucune réponse antérieure n'a été trouvée pour cette étiquette.",
-      "notVerified": "Saisissez et validez votre étiquette pour continuer.",
-      "notGenerated": "Générez votre étiquette pour continuer.",
-      "confirmRegenerate": "Générer une nouvelle étiquette déconnecte les réponses déjà enregistrées sous votre étiquette actuelle. Continuer ?",
-      "haveTag": "Vous avez déjà une étiquette d'une session précédente ?",
-      "blankOption": "J'ai perdu mon étiquette — continuer sans mes réponses antérieures",
-      "blankStarted": "Une nouvelle étiquette a été créée. Vos réponses ne seront pas reliées à un tour antérieur."
+      "notFound": "Aucune réponse antérieure n'a été trouvée pour cet identifiant.",
+      "notVerified": "Saisissez et validez votre identifiant pour continuer.",
+      "notGenerated": "Générez votre identifiant pour continuer.",
+      "confirmRegenerate": "Générer un nouvel identifiant déconnecte les réponses déjà enregistrées sous votre identifiant actuel. Continuer ?",
+      "haveTag": "Vous avez déjà un identifiant issu d'une session précédente ?",
+      "blankOption": "J'ai perdu mon identifiant — continuer sans mes réponses antérieures",
+      "blankStarted": "Un nouvel identifiant a été créé. Vos réponses ne seront pas reliées aux parties précédentes."
     },
     "scenario": {
       "option": "Scénario contextuel {letter}",
       "neutral": "Neutre",
       "prompt": "Lequel de ces deux scénarios mènerait à une meilleure expérience musicale ?",
-      "commentLabel": "Veuillez expliquer brièvement le raisonnement qui sous-tend votre préférence (ou son absence).",
+      "commentLabel": "Veuillez expliquer brièvement le raisonnement derrière votre préférence (ou son absence).",
       "commentPlaceholder": "Une phrase ou deux suffisent."
     },
     "resume": {
@@ -149,16 +149,16 @@
     },
     "blocked": {
       "scheduled": {
-        "title": "Ce tour n'est pas encore ouvert",
-        "text": "Ce tour s'ouvre lorsque le tour précédent se termine et que son rapport de synthèse a été publié."
+        "title": "Cette partie n'est pas encore ouverte",
+        "text": "Cette partie s'ouvre lorsque la partie précédente est terminée et que son rapport de synthèse a été publié."
       },
       "closed": {
-        "title": "Ce tour est clôturé",
-        "text": "Ce tour n'accepte plus de réponses. Veuillez revenir à l'accueil pour le tour suivant."
+        "title": "Cette partie est clôturée",
+        "text": "Cette partie n'accepte plus de réponses. Veuillez revenir à l'accueil pour la partie suivante."
       },
       "submitted": {
         "title": "Déjà envoyé",
-        "text": "Nos dossiers indiquent que cette enquête a déjà été envoyée pour votre étiquette."
+        "text": "Nos dossiers indiquent que cette enquête a déjà été envoyée pour votre identifiant."
       }
     },
     "offline": {
